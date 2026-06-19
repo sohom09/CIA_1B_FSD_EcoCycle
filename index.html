@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCycle – E-Waste Collection Portal</title>
+    <meta name="description" content="EcoCycle is your trusted e-waste collection portal. Schedule doorstep pickups, locate collection centers, and earn rewards for responsible recycling.">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* =============================================
+           DESIGN TOKENS & GLOBAL RESET
+        ============================================= */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        :root {
+            --green-950: #052e16;
+            --green-900: #14532d;
+            --green-800: #166534;
+            --green-700: #15803d;
+            --green-600: #16a34a;
+            --green-500: #22c55e;
+            --green-400: #4ade80;
+            --green-100: #dcfce7;
+            --teal-400:  #2dd4bf;
+            --teal-500:  #14b8a6;
+            --emerald-400: #34d399;
+            --font: 'Inter', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font);
+            background: #f0fdf4;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        /* =============================================
+           ANIMATIONS
+        ============================================= */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            50%       { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-12px); }
+        }
+        @keyframes particleFloat {
+            0%   { transform: translateY(0) rotate(0deg);   opacity: .7; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50%       { background-position: 100% 50%; }
+        }
+        @keyframes shimmer {
+            from { background-position: -200% center; }
+            to   { background-position: 200% center; }
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50%       { transform: scale(1.3); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes tooltipIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-fadeInUp { animation: fadeInUp .6s ease both; }
+        .animate-fadeIn   { animation: fadeIn .3s ease; }
+
+        /* =============================================
+           HEADER
+        ============================================= */
+        header {
+            background: linear-gradient(135deg, var(--green-950) 0%, var(--green-800) 100%);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 24px rgba(0,0,0,.35);
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            transition: padding .3s ease, box-shadow .3s ease;
+        }
+        header.scrolled {
+            box-shadow: 0 8px 40px rgba(0,0,0,.5);
+        }
+        .nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: height .3s ease;
+        }
+        header.scrolled .nav-inner { height: 58px; }
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--green-500), var(--teal-400));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(34,197,94,.4);
+            animation: pulse-green 3s infinite;
+        }
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: white;
+            letter-spacing: -.5px;
+        }
+        .logo-text span { color: var(--green-400); }
+
+        /* Desktop Nav */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+        .nav-links a {
+            display: block;
+            padding: 8px 14px;
+            color: rgba(255,255,255,.8);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .9rem;
+            border-radius: 8px;
+            transition: all .2s;
+        }
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255,255,255,.12);
+        }
+
+        /* CTA button */
+        .btn-cta {
+            background: linear-gradient(135deg, var(--green-500), var(--teal-400));
+            color: #052e16;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: .9rem;
+            border: none;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: 0 4px 16px rgba(34,197,94,.4);
+            white-space: nowrap;
+        }
+        .btn-cta:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 8px 24px rgba(34,197,94,.5);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+            background: rgba(255,255,255,.1);
+            border-radius: 8px;
+            border: none;
+        }
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: white;
+            border-radius: 4px;
+            transition: all .3s;
+        }
+        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* Mobile Nav Drawer */
+        .mobile-nav {
+            display: none;
+            background: var(--green-950);
+            border-top: 1px solid rgba(255,255,255,.08);
+            padding: 16px 24px;
+        }
+        .mobile-nav.open { display: block; }
+        .mobile-nav a {
+            display: block;
+            padding: 12px 16px;
+            color: rgba(255,255,255,.8);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all .2s;
+            margin-bottom: 4px;
+        }
+        .mobile-nav a:hover {
+            color: white;
+            background: rgba(255,255,255,.1);
+        }
+        .mobile-nav .btn-cta {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            padding: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .nav-cta-desktop { display: none; }
+        }
+
+        /* =============================================
+           KEYBOARD SHORTCUT BADGE
+        ============================================= */
+        #keyHint {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            background: rgba(5,46,22,.92);
+            border: 1px solid rgba(74,222,128,.3);
+            color: rgba(255,255,255,.9);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: .8rem;
+            z-index: 800;
+            display: none;
+            animation: slideInRight .3s ease;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+        }
+        #keyHint kbd {
+            background: rgba(74,222,128,.25);
+            border: 1px solid rgba(74,222,128,.4);
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-family: monospace;
+            font-size: .85rem;
+            color: var(--green-400);
+        }
+
+        /* =============================================
+           SCROLL-TO-TOP BUTTON
+        ============================================= */
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--green-500), var(--teal-400));
+            color: var(--green-950);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(34,197,94,.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .3s, transform .3s;
+            z-index: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #scrollTopBtn.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #scrollTopBtn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 10px 28px rgba(34,197,94,.6);
+        }
+
+        /* =============================================
+           SCROLL PROGRESS BAR
+        ============================================= */
+        #scrollProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--green-400), var(--teal-400));
+            z-index: 9999;
+            transition: width .1s linear;
+        }
+
+        /* =============================================
+           VIEWPORT RESIZE TOAST
+        ============================================= */
+        #resizeToast {
+            position: fixed;
+            top: 84px;
+            right: 20px;
+            background: rgba(5,46,22,.95);
+            color: white;
+            border: 1px solid rgba(74,222,128,.3);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: .82rem;
+            z-index: 900;
+            display: none;
+            backdrop-filter: blur(8px);
+            animation: slideInRight .25s ease;
+        }
+
+        /* =============================================
+           HERO SECTION
+        ============================================= */
+        #home {
+            background: linear-gradient(135deg, var(--green-950) 0%, var(--green-900) 40%, #1a4731 100%);
+            position: relative;
+            overflow: hidden;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Animated particle background */
+        .particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.15);
+            animation: particleFloat linear infinite;
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(34,197,94,.15), transparent 70%);
+            top: -100px; left: -100px;
+        }
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(20,184,166,.12), transparent 70%);
+            bottom: -80px; right: 10%;
+        }
+
+        .hero-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 80px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(34,197,94,.15);
+            border: 1px solid rgba(34,197,94,.3);
+            color: var(--green-400);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 900;
+            color: white;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -.5px;
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--green-400), var(--teal-400));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            color: rgba(255,255,255,.7);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .hero-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--green-500), var(--teal-400));
+            color: var(--green-950);
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all .25s;
+            box-shadow: 0 6px 20px rgba(34,197,94,.4);
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(34,197,94,.5);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,.1);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,.25);
+            transition: all .25s;
+            backdrop-filter: blur(8px);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,.18);
+            transform: translateY(-2px);
+        }
+
+        /* Hero stats */
+        .hero-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 40px;
+        }
+        .hero-stat {
+            text-align: center;
+        }
+        .hero-stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--green-400);
+            line-height: 1;
+        }
+        .hero-stat-label {
+            font-size: .75rem;
+            color: rgba(255,255,255,.5);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+        .hero-stat-divider {
+            width: 1px;
+            background: rgba(255,255,255,.12);
+            height: 40px;
+            align-self: center;
+        }
+
+        /* Hero image card */
+        .hero-img-wrap {
+            position: relative;
+        }
+        .hero-img-inner {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0,0,0,.5);
+            position: relative;
+        }
+        .hero-img-inner img {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            display: block;
+            transition: transform .8s ease;
+        }
+        .hero-img-inner:hover img { transform: scale(1.05); }
+        .hero-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(21,128,61,.2), transparent);
+        }
+
+        /* Floating badge on hero image */
+        .floating-badge {
+            position: absolute;
+            bottom: -20px;
+            left: -20px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: float 4s ease-in-out infinite;
+        }
+        .floating-badge-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--green-500), var(--teal-400));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .floating-badge-text strong {
+            display: block;
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--green-700);
+        }
+        .floating-badge-text span {
+            font-size: .75rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 60px 20px;
+                text-align: center;
+            }
+            .hero-btns { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-img-wrap { order: -1; }
+            .floating-badge { left: 10px; bottom: -15px; }
+        }
+
+        /* =============================================
+           SECTION COMMON STYLES
+        ============================================= */
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--green-100);
+            color: var(--green-700);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .section-heading {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            letter-spacing: -.3px;
+        }
+        .section-subtext {
+            color: #6b7280;
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        /* =============================================
+           ABOUT / BENEFITS  (dblclick = like)
+        ============================================= */
+        #about { background: #ffffff; }
+
+        .benefit-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 32px 28px;
+            transition: all .3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer; /* dblclick interaction */
+        }
+        .benefit-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--green-100), transparent);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .benefit-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 48px rgba(0,0,0,.1);
+            border-color: var(--green-400);
+        }
+        .benefit-card:hover::before { opacity: 1; }
+        .benefit-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .benefit-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .benefit-text {
+            color: #6b7280;
+            font-size: .9rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        /* Like indicator on benefit cards */
+        .card-like {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 1.2rem;
+            z-index: 2;
+            opacity: .3;
+            transition: opacity .3s, transform .3s;
+            user-select: none;
+        }
+        .benefit-card.liked .card-like {
+            opacity: 1;
+            animation: heartBeat .4s ease;
+        }
+        .card-dbl-hint {
+            font-size: .7rem;
+            color: #9ca3af;
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .benefit-card:hover .card-dbl-hint { opacity: 1; }
+
+        /* =============================================
+           MOUSEOVER TOOLTIP on service cards
+        ============================================= */
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            border: 1px solid #e5e7eb;
+            transition: all .3s;
+            position: relative;
+            overflow: visible;
+        }
+        .service-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--green-500), var(--teal-400));
+            transform: scaleX(0);
+            transition: transform .3s;
+            transform-origin: left;
+            border-radius: 0 0 20px 20px;
+        }
+        .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0,0,0,.1);
+        }
+        .service-card:hover::after { transform: scaleX(1); }
+
+        /* Tooltip */
+        .eco-tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--green-950);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: .82rem;
+            white-space: nowrap;
+            z-index: 500;
+            pointer-events: none;
+            display: none;
+            animation: tooltipIn .2s ease;
+            border: 1px solid rgba(74,222,128,.2);
+            box-shadow: 0 8px 24px rgba(0,0,0,.25);
+        }
+        .eco-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--green-950);
+        }
+        .eco-tooltip.visible { display: block; }
+
+        /* =============================================
+           IMPACT STATS
+        ============================================= */
+        .impact-section {
+            background: linear-gradient(135deg, var(--green-900), var(--green-700));
+            position: relative;
+            overflow: hidden;
+        }
+        .impact-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='3'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .stat-card {
+            text-align: center;
+            padding: 32px 20px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all .3s;
+        }
+        .stat-card:hover {
+            background: rgba(255,255,255,.12);
+            transform: translateY(-4px);
+        }
+        .stat-number {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            color: var(--green-400);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .stat-suffix {
+            font-size: 1.2rem;
+            color: var(--teal-400);
+        }
+        .stat-label {
+            color: rgba(255,255,255,.7);
+            font-size: .9rem;
+            font-weight: 500;
+        }
+
+        /* Dashboard cards (Eco Dashboard) */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,.06);
+            border: 1px solid #e5e7eb;
+            transition: all .3s;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,.1);
+        }
+        .dashboard-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        .dashboard-label {
+            font-size: .8rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        /* =============================================
+           GALLERY
+        ============================================= */
+        #gallery { background: #ffffff; }
+        .gallery-img {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,.08);
+            transition: all .4s;
+            position: relative;
+        }
+        .gallery-img img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+            transition: transform .5s;
+        }
+        .gallery-img:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(0,0,0,.15); }
+        .gallery-img:hover img { transform: scale(1.08); }
+        .gallery-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5,46,22,.6), transparent);
+            opacity: 0;
+            transition: opacity .3s;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+        .gallery-img:hover .gallery-img-overlay { opacity: 1; }
+        .gallery-caption { color: white; font-weight: 600; font-size: .95rem; }
+
+        /* Context Menu */
+        #customContextMenu {
+            position: fixed;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.18);
+            padding: 8px;
+            z-index: 9500;
+            display: none;
+            min-width: 180px;
+            animation: tooltipIn .15s ease;
+        }
+        .ctx-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: .88rem;
+            font-weight: 500;
+            color: #374151;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .ctx-item:hover {
+            background: var(--green-100);
+            color: var(--green-700);
+        }
+        .ctx-sep {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 4px 0;
+        }
+
+        /* =============================================
+           TYPOGRAPHY ARTICLE
+        ============================================= */
+        .article-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.08);
+            padding: 48px;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #e5e7eb;
+        }
+        @media (max-width: 600px) { .article-card { padding: 28px 20px; } }
+
+        /* =============================================
+           EVENTS SHOWCASE SECTION  (NEW)
+        ============================================= */
+        #events-demo {
+            background: linear-gradient(135deg, #f8fff4 0%, #ecfdf5 100%);
+            padding: 80px 0;
+        }
+        .event-demo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid #e5e7eb;
+            transition: all .3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .event-demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        .event-demo-card.ev-green::before  { background: linear-gradient(90deg, #22c55e, #4ade80); }
+        .event-demo-card.ev-blue::before   { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .event-demo-card.ev-purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+        .event-demo-card.ev-orange::before { background: linear-gradient(90deg, #f97316, #fb923c); }
+        .event-demo-card.ev-teal::before   { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+        .event-demo-card.ev-pink::before   { background: linear-gradient(90deg, #ec4899, #f472b6); }
+        .event-demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0,0,0,.1);
+        }
+        .event-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .event-demo-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        .event-demo-desc {
+            font-size: .85rem;
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        /* Input char counter */
+        .char-counter-wrap { position: relative; }
+        .char-count-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: .75rem;
+            color: #9ca3af;
+            font-weight: 600;
+            pointer-events: none;
+        }
+        .char-count-badge.warn  { color: #f97316; }
+        .char-count-badge.limit { color: #ef4444; }
+
+        /* Focus-highlight input */
+        .focus-input {
+            width: 100%;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: var(--font);
+            font-size: .95rem;
+            color: #1f2937;
+            transition: border-color .25s, box-shadow .25s, background .25s;
+            outline: none;
+            background: white;
+        }
+        .focus-input:focus {
+            border-color: var(--green-500);
+            box-shadow: 0 0 0 4px rgba(34,197,94,.15);
+            background: #f0fdf4;
+        }
+        .focus-label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+            display: block;
+            transition: color .2s;
+        }
+        .focus-label.active { color: var(--green-600); }
+
+        /* Mouseover color swatch */
+        .swatch-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .swatch {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+        }
+        .swatch:hover {
+            transform: scale(1.2) rotate(3deg);
+            box-shadow: 0 6px 16px rgba(0,0,0,.2);
+        }
+        .swatch.active { border-color: #1f2937; }
+        #swatchResult {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: .9rem;
+            font-weight: 600;
+            text-align: center;
+            transition: background .3s, color .3s;
+        }
+
+        /* Change event — dropdown */
+        .category-display {
+            margin-top: 14px;
+            padding: 14px 18px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 4px solid var(--green-500);
+            font-size: .9rem;
+            color: #374151;
+            display: none;
+            animation: fadeInUp .3s ease;
+        }
+        .category-display.show { display: block; }
+
+        /* Keyboard tracker display */
+        #keyDisplay {
+            font-family: monospace;
+            background: #1f2937;
+            color: #4ade80;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            min-height: 48px;
+            border: 1px solid #374151;
+        }
+        #keyCombo {
+            display: inline-block;
+            background: rgba(74,222,128,.15);
+            border: 1px solid rgba(74,222,128,.3);
+            border-radius: 6px;
+            padding: 2px 8px;
+            margin: 2px;
+            font-size: .85rem;
+            color: #4ade80;
+            animation: fadeIn .15s ease;
+        }
+
+        /* =============================================
+           API DEMOS HUB
+        ============================================= */
+        #apis { background: linear-gradient(135deg, var(--green-950), #1a3a2a); }
+
+        .api-card {
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all .3s;
+            text-decoration: none;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+        .api-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .api-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255,255,255,.25);
+            box-shadow: 0 16px 40px rgba(0,0,0,.3);
+        }
+        .api-card:hover::before { opacity: 1; }
+
+        .api-card-canvas:hover   { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.4); }
+        .api-card-dnd:hover      { background: rgba(249,115,22,.1); border-color: rgba(249,115,22,.4); }
+        .api-card-geo:hover      { background: rgba(59,130,246,.1); border-color: rgba(59,130,246,.4); }
+        .api-card-storage:hover  { background: rgba(139,92,246,.1); border-color: rgba(139,92,246,.4); }
+        .api-card-file:hover     { background: rgba(236,72,153,.1); border-color: rgba(236,72,153,.4); }
+        .api-card-notify:hover   { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.4); }
+
+        .api-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 16px;
+        }
+        .api-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .api-card-desc {
+            font-size: .85rem;
+            color: rgba(255,255,255,.55);
+            line-height: 1.5;
+        }
+        .api-card-link {
+            margin-top: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: rgba(255,255,255,.7);
+            transition: color .2s;
+        }
+        .api-card:hover .api-card-link { color: white; }
+
+        /* =============================================
+           INLINE API SECTIONS
+        ============================================= */
+        .api-section-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 0;
+        }
+        .api-section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .api-section-desc {
+            color: #6b7280;
+            font-size: .95rem;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* Form inputs */
+        .input-styled {
+            width: 100%;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: var(--font);
+            font-size: .95rem;
+            color: #1f2937;
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+            background: white;
+        }
+        .input-styled:focus {
+            border-color: var(--green-500);
+            box-shadow: 0 0 0 3px rgba(34,197,94,.15);
+        }
+
+        /* Buttons */
+        .btn-api {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font);
+            font-weight: 600;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-api:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+        .btn-green   { background: var(--green-600); color: white; }
+        .btn-blue    { background: #3b82f6; color: white; }
+        .btn-purple  { background: #8b5cf6; color: white; }
+        .btn-gray    { background: #374151; color: white; }
+        .btn-pink    { background: #ec4899; color: white; }
+        .btn-red     { background: #ef4444; color: white; }
+        .btn-indigo  { background: #6366f1; color: white; }
+
+        /* Result boxes */
+        .result-box {
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            font-size: .9rem;
+            color: #4b5563;
+            min-height: 52px;
+        }
+
+        /* Audio / Video controls */
+        audio, video { border-radius: 12px; }
+
+        /* =============================================
+           CONTACT
+        ============================================= */
+        #contact {
+            background: linear-gradient(135deg, var(--green-800), var(--green-700));
+        }
+        .contact-card {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            transition: all .3s;
+        }
+        .contact-card:hover {
+            background: rgba(255,255,255,.18);
+            transform: translateY(-4px);
+        }
+
+        /* =============================================
+           PICKUP MODAL
+        ============================================= */
+        #pickupModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9000;
+            padding: 20px;
+        }
+        #pickupModal.open {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 500px;
+            padding: 36px;
+            position: relative;
+            animation: fadeIn .3s ease;
+            box-shadow: 0 24px 64px rgba(0,0,0,.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            color: #6b7280;
+        }
+        .modal-close:hover { background: #fee2e2; color: #ef4444; }
+
+        /* Validation styles */
+        .input-styled.valid   { border-color: #22c55e; }
+        .input-styled.invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+        .field-error {
+            font-size: .78rem;
+            color: #ef4444;
+            margin-top: 4px;
+            display: none;
+        }
+        .field-error.show { display: block; }
+
+        /* =============================================
+           FOOTER
+        ============================================= */
+        footer {
+            background: var(--green-950);
+            color: rgba(255,255,255,.6);
+        }
+        footer a { color: var(--green-400); text-decoration: none; transition: color .2s; }
+        footer a:hover { color: var(--green-300, #86efac); }
+
+        /* =============================================
+           RESPONSIVE
+        ============================================= */
+        @media (max-width: 640px) {
+            .api-section-card { padding: 20px; }
+            .article-card { padding: 24px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS BAR -->
+<div id="scrollProgress"></div>
+
+<!-- KEY HINT BADGE -->
+<div id="keyHint">
+    Press <kbd>P</kbd> to schedule pickup &nbsp;|&nbsp; <kbd>Esc</kbd> to close
+</div>
+
+<!-- SCROLL TO TOP -->
+<button id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">↑</button>
+
+<!-- RESIZE TOAST -->
+<div id="resizeToast"></div>
+
+<!-- CUSTOM CONTEXT MENU -->
+<div id="customContextMenu">
+    <div class="ctx-item" id="ctxView">🔍 View Image Details</div>
+    <div class="ctx-item" id="ctxSchedule">📅 Schedule a Pickup</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" id="ctxShare">🔗 Copy Image Link</div>
+    <div class="ctx-item" id="ctxCancel" style="color:#6b7280">✕ Cancel</div>
+</div>
+
+<!-- =============================================
+     HEADER
+============================================= -->
+<header id="mainHeader">
+    <nav class="nav-inner">
+        <div class="logo-wrap">
+            <div class="logo-icon">♻</div>
+            <div class="logo-text">Eco<span>Cycle</span></div>
+        </div>
+
+        <!-- Desktop Links -->
+        <ul class="nav-links" id="desktopNav">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#events-demo">JS Events</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#apis">APIs</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="flex items-center gap-3">
+            <button class="btn-cta nav-cta-desktop" id="navScheduleBtn">📅 Schedule Pickup</button>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#home"        id="mNavHome">🏠 Home</a>
+        <a href="#about"       id="mNavAbout">ℹ️ About</a>
+        <a href="#services"    id="mNavServices">🛠 Services</a>
+        <a href="#events-demo" id="mNavEvents">⚡ JS Events</a>
+        <a href="#gallery"     id="mNavGallery">🖼 Gallery</a>
+        <a href="#apis"        id="mNavApis">🔬 APIs</a>
+        <a href="#contact"     id="mNavContact">📬 Contact</a>
+        <button class="btn-cta" id="mobilePickupBtn">📅 Schedule Pickup</button>
+    </div>
+</header>
+
+<!-- =============================================
+     HERO SECTION
+============================================= -->
+<section id="home">
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="hero-inner">
+        <!-- Left: Content -->
+        <div class="animate-fadeInUp">
+            <div class="hero-badge">
+                <span style="animation: spin-slow 4s linear infinite; display:inline-block">♻️</span>
+                Sustainable E-Waste Management
+            </div>
+
+            <h1 class="hero-title">
+                Recycle Electronics<br>
+                <span class="highlight">Responsibly</span>
+            </h1>
+
+            <p class="hero-desc">
+                Join EcoCycle and contribute to a cleaner environment through responsible e-waste disposal and recycling. Every device counts — schedule a pickup today.
+            </p>
+
+            <div class="hero-btns">
+                <button id="heroPickupBtn" class="btn-primary">📅 Schedule Pickup</button>
+                <a href="#about" class="btn-secondary">Learn More →</a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value" id="heroDevices">15K+</div>
+                    <div class="hero-stat-label">Devices Recycled</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">7.5K</div>
+                    <div class="hero-stat-label">Happy Users</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">12T</div>
+                    <div class="hero-stat-label">Waste Collected</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Image -->
+        <div class="hero-img-wrap animate-fadeInUp" style="animation-delay:.2s">
+            <div class="hero-img-inner">
+                <img
+                    src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+                    alt="Electronic waste recycling"
+                    loading="lazy">
+                <div class="hero-img-overlay"></div>
+            </div>
+
+            <div class="floating-badge">
+                <div class="floating-badge-icon">🌍</div>
+                <div class="floating-badge-text">
+                    <strong>Eco-Certified</strong>
+                    <span>ISO 14001 Compliant</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     ABOUT SECTION  (dblclick event)
+============================================= -->
+<section id="about" class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-6">
+
+        <div class="text-center mb-16">
+            <div class="section-label">🌱 Why It Matters</div>
+            <h2 class="section-heading">Why E-Waste Recycling Matters</h2>
+            <p class="section-subtext mx-auto text-center">Electronic waste contains hazardous materials that can harm the environment if disposed improperly. Responsible recycling helps recover valuable resources while reducing pollution.</p>
+            <p style="font-size:.8rem;color:#9ca3af;margin-top:10px">💡 <strong>Tip:</strong> Double-click any card below to bookmark it!</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <div class="benefit-card" id="bcard-0">
+                <span class="card-like">♥</span>
+                <span class="card-dbl-hint">double-click to ♥</span>
+                <div class="benefit-icon" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">🌍</div>
+                <h3 class="benefit-title">Environmental Protection</h3>
+                <p class="benefit-text">Reduce pollution and protect ecosystems by keeping toxic materials like lead, mercury, and cadmium out of landfills.</p>
+            </div>
+
+            <div class="benefit-card" id="bcard-1">
+                <span class="card-like">♥</span>
+                <span class="card-dbl-hint">double-click to ♥</span>
+                <div class="benefit-icon" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe);">🔋</div>
+                <h3 class="benefit-title">Resource Recovery</h3>
+                <p class="benefit-text">Recover precious metals like gold, silver, and copper from discarded electronics, reducing the need for mining.</p>
+            </div>
+
+            <div class="benefit-card" id="bcard-2">
+                <span class="card-like">♥</span>
+                <span class="card-dbl-hint">double-click to ♥</span>
+                <div class="benefit-icon" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">♻️</div>
+                <h3 class="benefit-title">Sustainable Future</h3>
+                <p class="benefit-text">Promote circular economy principles — keeping resources in use for as long as possible, then recovering and regenerating them.</p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- =============================================
+     SERVICES SECTION  (mouseover tooltip)
+============================================= -->
+<section id="services" class="py-24" style="background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);">
+    <div class="max-w-6xl mx-auto px-6">
+
+        <div class="text-center mb-16">
+            <div class="section-label">🛠 What We Offer</div>
+            <h2 class="section-heading">Our Services</h2>
+            <p class="section-subtext mx-auto text-center">From doorstep pickups to certified recycling — we make e-waste disposal effortless and rewarding.</p>
+            <p style="font-size:.8rem;color:#9ca3af;margin-top:10px">💡 <strong>Tip:</strong> Hover over each card to see more info!</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <div class="service-card" id="svc-0">
+                <div class="eco-tooltip" id="tip-0">🚚 Free pickup within 24hrs of booking!</div>
+                <div class="text-4xl mb-5">🚚</div>
+                <h3 class="text-xl font-bold mb-3">Doorstep Pickup</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Schedule electronic waste pickup from your home at a time that suits you. No hassle, no travel.</p>
+                <button id="scheduleBtn0" class="mt-5 text-sm font-semibold text-green-600 hover:text-green-700 transition flex items-center gap-1">
+                    Schedule Now →
+                </button>
+            </div>
+
+            <div class="service-card" id="svc-1">
+                <div class="eco-tooltip" id="tip-1">📍 25+ certified centers across Bangalore!</div>
+                <div class="text-4xl mb-5">📍</div>
+                <h3 class="text-xl font-bold mb-3">Collection Centers</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Locate nearby certified recycling facilities using our real-time geolocation feature.</p>
+                <a href="#geo-section" class="mt-5 text-sm font-semibold text-green-600 hover:text-green-700 transition flex items-center gap-1" style="display:inline-flex">
+                    Find Centers →
+                </a>
+            </div>
+
+            <div class="service-card" id="svc-2">
+                <div class="eco-tooltip" id="tip-2">🎁 Earn 50 pts per pickup — redeem anytime!</div>
+                <div class="text-4xl mb-5">🎁</div>
+                <h3 class="text-xl font-bold mb-3">Green Rewards</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">Earn reward points for each pickup you schedule. Redeem for vouchers, discounts, and eco-products.</p>
+                <span class="mt-5 text-sm font-semibold text-green-600" style="display:inline-block; margin-top:20px">+50 pts per pickup</span>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     IMPACT STATS
+============================================= -->
+<section class="impact-section py-24">
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+
+        <div class="text-center mb-16">
+            <div class="section-label" style="background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2)">📊 Our Track Record</div>
+            <h2 class="section-heading" style="color:white">Our Impact</h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="stat-card">
+                <div class="stat-number"><span id="devicesCounter">0</span><span class="stat-suffix">+</span></div>
+                <div class="stat-label">Devices Recycled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><span id="usersCounter">0</span></div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><span id="wasteCounter">0</span><span class="stat-suffix">T</span></div>
+                <div class="stat-label">E-Waste Collected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><span id="carbonCounter">0</span><span class="stat-suffix">%</span></div>
+                <div class="stat-label">Carbon Reduction</div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- =============================================
+     ECO DASHBOARD
+============================================= -->
+<section class="py-20 bg-green-50">
+<div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-12">
+        <div class="section-label">📈 Live Stats</div>
+        <h2 class="section-heading">Eco Dashboard</h2>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="dashboard-value text-green-700" id="pickupCount">0</div>
+            <div class="dashboard-label">Total Pickups</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="dashboard-value text-blue-700" id="rewardPoints">0</div>
+            <div class="dashboard-label">Reward Points</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="dashboard-value text-purple-700">12<span style="font-size:1rem"> Tons</span></div>
+            <div class="dashboard-label">Waste Collected</div>
+        </div>
+        <div class="dashboard-card">
+            <div class="dashboard-value text-red-700">20<span style="font-size:1rem">%</span></div>
+            <div class="dashboard-label">Carbon Saved</div>
+        </div>
+    </div>
+
+</div>
+</section>
+
+<!-- =============================================================
+     JAVASCRIPT EVENTS DEMO SECTION  ★ NEW ★
+============================================================= -->
+<section id="events-demo">
+<div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16">
+        <div class="section-label">⚡ Lab 3 – JS Events</div>
+        <h2 class="section-heading">JavaScript Event Handling</h2>
+        <p class="section-subtext mx-auto text-center">All events below are wired with <code style="background:#f0fdf4;padding:2px 8px;border-radius:6px;color:#16a34a;font-weight:700">addEventListener()</code> — no inline onclick. Interact with each demo!</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+
+        <!-- 1. INPUT EVENT – live character counter -->
+        <div class="event-demo-card ev-green">
+            <div class="event-badge" style="background:#dcfce7;color:#15803d">📝 input event</div>
+            <div class="event-demo-title">Live Character Counter</div>
+            <div class="event-demo-desc">Type in the box — the counter updates in real-time using the <strong>input</strong> event. Color warns when nearing the limit.</div>
+            <label class="focus-label" for="liveInput">Describe your e-waste item:</label>
+            <div class="char-counter-wrap">
+                <textarea id="liveInput" class="focus-input" rows="3" maxlength="150" placeholder="e.g. Old iPhone 6, cracked screen, no charger..."></textarea>
+                <span class="char-count-badge" id="charCount">0 / 150</span>
+            </div>
+        </div>
+
+        <!-- 2. FOCUS & BLUR – field highlight -->
+        <div class="event-demo-card ev-blue">
+            <div class="event-badge" style="background:#dbeafe;color:#1d4ed8">🔵 focus &amp; blur</div>
+            <div class="event-demo-title">Field Focus Highlighter</div>
+            <div class="event-demo-desc">Click into any field — <strong>focus</strong> highlights it with a green glow. <strong>blur</strong> resets it when you leave.</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+                <div>
+                    <label class="focus-label" id="lbl-name" for="focusName">Your Name</label>
+                    <input type="text" id="focusName" class="focus-input" placeholder="Enter your name...">
+                </div>
+                <div>
+                    <label class="focus-label" id="lbl-email" for="focusEmail">Email Address</label>
+                    <input type="email" id="focusEmail" class="focus-input" placeholder="Enter your email...">
+                </div>
+                <div>
+                    <label class="focus-label" id="lbl-phone" for="focusPhone">Phone Number</label>
+                    <input type="tel" id="focusPhone" class="focus-input" placeholder="+91 XXXXX XXXXX">
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MOUSEOVER & MOUSEOUT – color swatch -->
+        <div class="event-demo-card ev-purple">
+            <div class="event-badge" style="background:#ede9fe;color:#6d28d9">🖱 mouseover &amp; mouseout</div>
+            <div class="event-demo-title">Interactive Color Swatches</div>
+            <div class="event-demo-desc">Hover over a swatch to preview it in the box. <strong>mouseover</strong> sets the color, <strong>mouseout</strong> resets it.</div>
+            <div class="swatch-row" id="swatchRow">
+                <div class="swatch" data-color="#22c55e" data-name="Eco Green"   style="background:#22c55e"></div>
+                <div class="swatch" data-color="#3b82f6" data-name="Ocean Blue"  style="background:#3b82f6"></div>
+                <div class="swatch" data-color="#f97316" data-name="Sunset Orange" style="background:#f97316"></div>
+                <div class="swatch" data-color="#8b5cf6" data-name="Purple Haze" style="background:#8b5cf6"></div>
+                <div class="swatch" data-color="#ec4899" data-name="Rose Pink"   style="background:#ec4899"></div>
+                <div class="swatch" data-color="#14b8a6" data-name="Teal Fresh"  style="background:#14b8a6"></div>
+            </div>
+            <div id="swatchResult" style="background:#f3f4f6;color:#6b7280">Hover a color to preview it here…</div>
+        </div>
+
+        <!-- 4. CHANGE EVENT – dropdown info -->
+        <div class="event-demo-card ev-orange">
+            <div class="event-badge" style="background:#ffedd5;color:#c2410c">🔄 change event</div>
+            <div class="event-demo-title">E-Waste Category Selector</div>
+            <div class="event-demo-desc">Pick a category from the dropdown. The <strong>change</strong> event reveals relevant recycling information dynamically.</div>
+            <select id="categorySelect" class="focus-input" style="background:#fff">
+                <option value="">-- Select E-Waste Type --</option>
+                <option value="phone">📱 Mobile Phone</option>
+                <option value="laptop">💻 Laptop / Computer</option>
+                <option value="battery">🔋 Battery / Power Bank</option>
+                <option value="accessories">🖨 Computer Accessories</option>
+                <option value="mixed">📦 Mixed Electronics</option>
+            </select>
+            <div class="category-display" id="categoryInfo"></div>
+        </div>
+
+        <!-- 5. KEYDOWN & KEYUP – keyboard tracker -->
+        <div class="event-demo-card ev-teal">
+            <div class="event-badge" style="background:#ccfbf1;color:#0f766e">⌨️ keydown &amp; keyup</div>
+            <div class="event-demo-title">Live Keyboard Tracker</div>
+            <div class="event-demo-desc">Click the box, then press any keys. <strong>keydown</strong> shows the key pressed (green). <strong>keyup</strong> dims it when released. Try <kbd style="background:#e0f2f1;border-radius:4px;padding:1px 6px">P</kbd> for a shortcut!</div>
+            <div id="keyDisplay">Click here and press any key…</div>
+            <div id="keyUpDisplay" style="margin-top:8px;font-size:.8rem;color:#9ca3af;min-height:20px;font-family:monospace"></div>
+            <p style="font-size:.75rem;color:#9ca3af;margin-top:6px">Global shortcuts: <kbd style="background:#f3f4f6;border-radius:4px;padding:1px 6px">P</kbd> = Open Pickup &nbsp; <kbd style="background:#f3f4f6;border-radius:4px;padding:1px 6px">Esc</kbd> = Close Modal</p>
+        </div>
+
+        <!-- 6. SUBMIT – form validation -->
+        <div class="event-demo-card ev-pink">
+            <div class="event-badge" style="background:#fce7f3;color:#9d174d">✅ submit event</div>
+            <div class="event-demo-title">Smart Form Validation</div>
+            <div class="event-demo-desc">Submit the form. The <strong>submit</strong> event with <code>preventDefault()</code> validates fields and shows inline errors.</div>
+            <form id="demoContactForm" novalidate style="display:flex;flex-direction:column;gap:10px">
+                <div>
+                    <input type="text"  id="demoName"  class="focus-input" placeholder="Your Name *" style="margin-bottom:2px">
+                    <div class="field-error" id="err-demoName">⚠ Name is required</div>
+                </div>
+                <div>
+                    <input type="email" id="demoEmail" class="focus-input" placeholder="Email Address *" style="margin-bottom:2px">
+                    <div class="field-error" id="err-demoEmail">⚠ Valid email required</div>
+                </div>
+                <div>
+                    <textarea id="demoMsg" class="focus-input" rows="2" placeholder="Your message *" style="margin-bottom:2px;resize:none"></textarea>
+                    <div class="field-error" id="err-demoMsg">⚠ Message is required</div>
+                </div>
+                <button type="submit" class="btn-api btn-pink" style="width:100%;justify-content:center">🚀 Send Message</button>
+                <div id="formSuccess" style="display:none;text-align:center;padding:10px;background:#dcfce7;border-radius:10px;color:#15803d;font-weight:600">
+                    ✅ Message sent successfully!
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Second row: scroll, dblclick, contextmenu, resize -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:24px">
+
+        <!-- 7. SCROLL EVENT display -->
+        <div class="event-demo-card ev-green">
+            <div class="event-badge" style="background:#dcfce7;color:#15803d">📜 scroll event</div>
+            <div class="event-demo-title">Scroll Position Tracker</div>
+            <div class="event-demo-desc">As you scroll this page, the <strong>scroll</strong> event updates position stats in real-time. The progress bar at the top also responds.</div>
+            <div style="background:#f9fafb;border-radius:12px;padding:16px;font-family:monospace;border:1px solid #e5e7eb">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:#6b7280;font-size:.8rem">Scroll Y</span>
+                    <span id="scrollY" style="color:#16a34a;font-weight:700">0 px</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:#6b7280;font-size:.8rem">Progress</span>
+                    <span id="scrollPct" style="color:#16a34a;font-weight:700">0%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#6b7280;font-size:.8rem">Direction</span>
+                    <span id="scrollDir" style="color:#16a34a;font-weight:700">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. DBLCLICK – card like (explained here too) -->
+        <div class="event-demo-card ev-blue">
+            <div class="event-badge" style="background:#dbeafe;color:#1d4ed8">💜 dblclick event</div>
+            <div class="event-demo-title">Double-Click to Like</div>
+            <div class="event-demo-desc">Double-clicking the cards in the <strong>About</strong> section above triggers a <strong>dblclick</strong> event that toggles the like (♥) icon.</div>
+            <div style="display:flex;gap:12px">
+                <div id="demoLikeCard" style="
+                    flex:1;background:linear-gradient(135deg,#eff6ff,#dbeafe);
+                    border-radius:14px;padding:20px;text-align:center;cursor:pointer;
+                    border:2px solid #bfdbfe;transition:all .3s;user-select:none;
+                    position:relative;
+                " title="Double-click me!">
+                    <div style="font-size:2rem;margin-bottom:6px">♻️</div>
+                    <div style="font-size:.85rem;font-weight:600;color:#1d4ed8">EcoCycle Card</div>
+                    <div style="font-size:.7rem;color:#60a5fa;margin-top:4px">double-click to like!</div>
+                    <div id="demoLikeHeart" style="
+                        position:absolute;top:8px;right:10px;font-size:1.3rem;
+                        opacity:.25;transition:opacity .3s,transform .3s;
+                    ">♥</div>
+                </div>
+                <div style="flex:1;background:#f9fafb;border-radius:14px;padding:16px;border:1px solid #e5e7eb">
+                    <div style="font-size:.75rem;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Like Count</div>
+                    <div id="demoLikeCount" style="font-size:2.5rem;font-weight:900;color:#3b82f6;line-height:1">0</div>
+                    <div style="font-size:.75rem;color:#9ca3af;margin-top:4px">double-clicks</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. CONTEXTMENU – custom right-click -->
+        <div class="event-demo-card ev-purple">
+            <div class="event-badge" style="background:#ede9fe;color:#6d28d9">🖱 contextmenu event</div>
+            <div class="event-demo-title">Custom Right-Click Menu</div>
+            <div class="event-demo-desc">Right-click any image in the <strong>Gallery</strong> section. The <strong>contextmenu</strong> event with <code>preventDefault()</code> shows a custom branded menu.</div>
+            <div id="ctxDemoArea" style="
+                background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+                border:2px dashed #a78bfa;border-radius:14px;padding:24px;
+                text-align:center;cursor:context-menu;user-select:none;
+            ">
+                <div style="font-size:2rem;margin-bottom:8px">🖱️</div>
+                <div style="font-size:.85rem;font-weight:600;color:#6d28d9">Right-click this area!</div>
+                <div style="font-size:.75rem;color:#a78bfa;margin-top:4px">Custom context menu will appear</div>
+            </div>
+        </div>
+
+        <!-- 10. RESIZE EVENT -->
+        <div class="event-demo-card ev-orange">
+            <div class="event-badge" style="background:#ffedd5;color:#c2410c">📐 resize event</div>
+            <div class="event-demo-title">Window Resize Tracker</div>
+            <div class="event-demo-desc">Resize your browser window. The <strong>resize</strong> event captures new dimensions in real-time and classifies the viewport breakpoint.</div>
+            <div style="background:#f9fafb;border-radius:12px;padding:16px;border:1px solid #e5e7eb">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+                    <span style="color:#6b7280;font-size:.82rem">Width</span>
+                    <span id="winWidth" style="color:#ea580c;font-weight:700">— px</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+                    <span style="color:#6b7280;font-size:.82rem">Height</span>
+                    <span id="winHeight" style="color:#ea580c;font-weight:700">— px</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#6b7280;font-size:.82rem">Breakpoint</span>
+                    <span id="breakpoint" style="color:#ea580c;font-weight:700">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 11. DRAG & DROP EVENT -->
+        <div class="event-demo-card ev-teal" style="grid-column: span 2;">
+            <div class="event-badge" style="background:#ccfbf1;color:#0f766e">🖱 drag &amp; drop events</div>
+            <div class="event-demo-title">E-Waste Sorting — Drag &amp; Drop</div>
+            <div class="event-demo-desc">Drag each e-waste item into the correct bin. Uses <strong>drag</strong>, <strong>dragover</strong>, <strong>drop</strong>, <strong>dragenter</strong> and <strong>dragleave</strong> events with <code>preventDefault()</code>.</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+                <!-- Draggable items -->
+                <div style="flex:1;min-width:180px">
+                    <div style="font-size:.78rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">📦 Items to Sort</div>
+                    <div style="display:flex;flex-direction:column;gap:8px" id="dragItemsPool">
+                        <div class="drag-item" draggable="true" id="ditem-phone"   data-type="electronics" style="background:#eff6ff;border:2px solid #bfdbfe;border-radius:10px;padding:10px 14px;cursor:grab;font-size:.88rem;font-weight:600;color:#1d4ed8;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none">📱 Old Smartphone</div>
+                        <div class="drag-item" draggable="true" id="ditem-battery" data-type="battery"     style="background:#fef3c7;border:2px solid #fde68a;border-radius:10px;padding:10px 14px;cursor:grab;font-size:.88rem;font-weight:600;color:#92400e;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none">🔋 Dead Battery</div>
+                        <div class="drag-item" draggable="true" id="ditem-laptop"  data-type="electronics" style="background:#eff6ff;border:2px solid #bfdbfe;border-radius:10px;padding:10px 14px;cursor:grab;font-size:.88rem;font-weight:600;color:#1d4ed8;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none">💻 Broken Laptop</div>
+                        <div class="drag-item" draggable="true" id="ditem-paper"   data-type="general"     style="background:#f3f4f6;border:2px solid #d1d5db;border-radius:10px;padding:10px 14px;cursor:grab;font-size:.88rem;font-weight:600;color:#374151;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none">📄 Paper Waste</div>
+                    </div>
+                </div>
+                <!-- Drop zones -->
+                <div style="flex:2;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+                    <div class="drop-zone" id="dzone-electronics" data-accept="electronics" style="background:#eff6ff;border:2px dashed #60a5fa;border-radius:12px;padding:16px;text-align:center;min-height:100px;transition:all .2s">
+                        <div style="font-size:1.5rem;margin-bottom:4px">💻</div>
+                        <div style="font-size:.78rem;font-weight:700;color:#1d4ed8">Electronics Bin</div>
+                        <div class="drop-result" style="font-size:.7rem;color:#60a5fa;margin-top:6px">Drop here</div>
+                    </div>
+                    <div class="drop-zone" id="dzone-battery" data-accept="battery" style="background:#fef3c7;border:2px dashed #f59e0b;border-radius:12px;padding:16px;text-align:center;min-height:100px;transition:all .2s">
+                        <div style="font-size:1.5rem;margin-bottom:4px">🔋</div>
+                        <div style="font-size:.78rem;font-weight:700;color:#92400e">Battery Bin</div>
+                        <div class="drop-result" style="font-size:.7rem;color:#f59e0b;margin-top:6px">Drop here</div>
+                    </div>
+                    <div class="drop-zone" id="dzone-general" data-accept="general" style="background:#f3f4f6;border:2px dashed #9ca3af;border-radius:12px;padding:16px;text-align:center;min-height:100px;transition:all .2s">
+                        <div style="font-size:1.5rem;margin-bottom:4px">🗑</div>
+                        <div style="font-size:.78rem;font-weight:700;color:#374151">General Waste</div>
+                        <div class="drop-result" style="font-size:.7rem;color:#9ca3af;margin-top:6px">Drop here</div>
+                    </div>
+                </div>
+            </div>
+            <div id="dragScore" style="margin-top:12px;font-size:.85rem;color:#6b7280">Sort all items correctly to earn 🌱 Eco Points!</div>
+        </div>
+
+    </div>
+
+</div>
+</section>
+
+<!-- =============================================================
+     GALLERY  (contextmenu event on images)
+============================================= -->
+<section id="gallery" class="py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-6">
+
+        <div class="text-center mb-12">
+            <div class="section-label">🖼 Visual Stories</div>
+            <h2 class="section-heading">Gallery</h2>
+            <p class="section-subtext mx-auto text-center" style="margin-top:8px">Click any image to learn more. <strong>Right-click</strong> for a custom context menu!</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <div class="gallery-img gallery-ctx" id="gimg-0" style="cursor:pointer" role="button" aria-label="View E-Waste Collection Drive details">
+                <img src="img1.jpg" alt="E-waste collection" loading="lazy">
+                <div class="gallery-img-overlay">
+                    <span class="gallery-caption">E-Waste Collection Drive</span>
+                </div>
+            </div>
+
+            <div class="gallery-img gallery-ctx" id="gimg-1" style="cursor:pointer" role="button" aria-label="View Certified Recycling Process details">
+                <img src="img2.jpg" alt="Recycling process" loading="lazy">
+                <div class="gallery-img-overlay">
+                    <span class="gallery-caption">Certified Recycling Process</span>
+                </div>
+            </div>
+
+            <div class="gallery-img gallery-ctx" id="gimg-2" style="cursor:pointer" role="button" aria-label="View Green Initiative 2026 details">
+                <img src="img3.webp" alt="Green initiative" loading="lazy">
+                <div class="gallery-img-overlay">
+                    <span class="gallery-caption">Green Initiative 2026</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ===== GALLERY MODAL ===== -->
+<div id="galleryModal" style="
+    position:fixed; inset:0; z-index:9100;
+    background:rgba(0,0,0,.75); backdrop-filter:blur(8px);
+    display:none; align-items:center; justify-content:center;
+    padding:20px; opacity:0; transition:opacity .3s ease;
+" role="dialog" aria-modal="true" aria-label="Gallery detail">
+    <div id="galleryModalContent" style="
+        background:white; border-radius:24px; max-width:720px; width:100%;
+        max-height:90vh; overflow-y:auto; position:relative;
+        box-shadow:0 32px 80px rgba(0,0,0,.5);
+        transform:scale(.92) translateY(24px); transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s ease;
+        opacity:0;
+    ">
+        <!-- Close -->
+        <button id="galleryCloseBtn" style="
+            position:absolute; top:14px; right:14px; z-index:2;
+            width:36px; height:36px; border-radius:50%; border:none;
+            background:#f3f4f6; color:#6b7280; font-size:1.1rem;
+            cursor:pointer; display:flex; align-items:center; justify-content:center;
+            transition:all .2s; font-family:'Inter',sans-serif;
+        " aria-label="Close modal">✕</button>
+
+        <!-- Image -->
+        <img id="galleryModalImg" src="" alt="" style="width:100%;border-radius:24px 24px 0 0;max-height:380px;object-fit:cover;display:block">
+
+        <!-- Content -->
+        <div style="padding:28px 32px 32px">
+            <div id="galleryModalBadge" style="display:inline-block;padding:4px 14px;border-radius:50px;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px"></div>
+            <h2 id="galleryModalTitle" style="font-size:1.6rem;font-weight:800;color:#1f2937;margin-bottom:12px;font-family:'Inter',sans-serif"></h2>
+            <p id="galleryModalDesc" style="color:#4b5563;line-height:1.75;font-size:.97rem;margin-bottom:20px;font-family:'Inter',sans-serif"></p>
+
+            <div id="galleryModalStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px"></div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <button id="galleryGotItBtn" style="
+                    padding:11px 22px; border-radius:50px; border:none;
+                    background:#16a34a; color:white; font-weight:600; font-size:.9rem;
+                    cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s;
+                ">✅ Got It!</button>
+                <button id="galleryBackBtn" style="
+                    padding:11px 22px; border-radius:50px; border:2px solid #e5e7eb;
+                    background:white; color:#374151; font-weight:600; font-size:.9rem;
+                    cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s;
+                ">← Back to Gallery</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     TYPOGRAPHY / ARTICLE
+============================================= -->
+<section class="py-24 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="article-card">
+            <div class="section-label" style="margin-bottom:16px">📖 Learn</div>
+            <h2 class="section-heading">Understanding E-Waste Recycling</h2>
+
+            <article class="space-y-5 text-gray-600 leading-8 mt-6">
+                <p>Electronic waste includes discarded electronic devices such as mobile phones, batteries, chargers, laptops and computers. These devices contain both valuable and hazardous materials.</p>
+
+                <p>Proper recycling helps recover valuable materials while reducing environmental pollution and supporting sustainability initiatives worldwide.</p>
+
+                <h3 class="text-xl font-bold text-gray-800">Benefits of E-Waste Recycling</h3>
+
+                <ul class="space-y-2 list-none">
+                    <li class="flex items-start gap-3"><span class="text-green-600 mt-1">✅</span> Reduces soil and water pollution from toxic heavy metals</li>
+                    <li class="flex items-start gap-3"><span class="text-green-600 mt-1">✅</span> Conserves natural resources through material recovery</li>
+                    <li class="flex items-start gap-3"><span class="text-green-600 mt-1">✅</span> Promotes a sustainable, circular economy</li>
+                    <li class="flex items-start gap-3"><span class="text-green-600 mt-1">✅</span> Encourages responsible consumer behaviour</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     HTML5 API HUB
+============================================= -->
+<section id="apis" class="py-24">
+    <div class="max-w-6xl mx-auto px-6">
+
+        <div class="text-center mb-16">
+            <div class="section-label" style="background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2)">⚡ HTML5 APIs</div>
+            <h2 class="section-heading" style="color:white">HTML5 APIs Integration</h2>
+            <p style="color:rgba(255,255,255,.6); max-width:540px; margin:0 auto; font-size:1rem; line-height:1.7">Interactive features powered by modern browser APIs.</p>
+        </div>
+
+        <!-- API Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+
+            <a href="canvas.html" class="api-card api-card-canvas">
+                <div class="api-icon" style="background:linear-gradient(135deg,#15803d,#22c55e)">🎨</div>
+                <div class="api-card-title">Canvas API</div>
+                <div class="api-card-desc">Draw dynamic bar charts and create freehand artwork with the HTML5 Canvas 2D API.</div>
+                <div class="api-card-link">Open Canvas Demo →</div>
+            </a>
+
+            <a href="dragdrop.html" class="api-card api-card-dnd">
+                <div class="api-icon" style="background:linear-gradient(135deg,#f97316,#f59e0b)">🖱️</div>
+                <div class="api-card-title">Drag &amp; Drop API</div>
+                <div class="api-card-desc">Sort e-waste items into recycling bins using the HTML5 Drag and Drop API game.</div>
+                <div class="api-card-link">Open Drag &amp; Drop Demo →</div>
+            </a>
+
+            <a href="geolocation.html" class="api-card api-card-geo">
+                <div class="api-icon" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">📍</div>
+                <div class="api-card-title">Geolocation API</div>
+                <div class="api-card-desc">Detect your location with GPS to find the nearest e-waste collection centers on a map.</div>
+                <div class="api-card-link">Open Geolocation Demo →</div>
+            </a>
+
+            <a href="localstorage.html" class="api-card api-card-storage">
+                <div class="api-icon" style="background:linear-gradient(135deg,#6d28d9,#8b5cf6)">💾</div>
+                <div class="api-card-title">LocalStorage API</div>
+                <div class="api-card-desc">Persist pickup addresses, user profiles, and reward points in the browser — no server needed.</div>
+                <div class="api-card-link">Open LocalStorage Demo →</div>
+            </a>
+
+            <a href="fileapi.html" class="api-card api-card-file">
+                <div class="api-icon" style="background:linear-gradient(135deg,#be185d,#ec4899)">📁</div>
+                <div class="api-card-title">File API</div>
+                <div class="api-card-desc">Upload, preview and read e-waste images &amp; documents locally using the HTML5 FileReader API.</div>
+                <div class="api-card-link">Open File API Demo →</div>
+            </a>
+
+            <a href="audio.html" class="api-card" style="background:linear-gradient(135deg,#312e81,#6366f1);text-decoration:none;display:flex;flex-direction:column;border-radius:20px;padding:28px;transition:all .3s;border:1px solid rgba(255,255,255,.1)">
+                <div class="api-icon" style="background:linear-gradient(135deg,#4338ca,#6366f1)">🎵</div>
+                <div class="api-card-title">Audio API</div>
+                <div class="api-card-desc">Custom audio player with EQ visualizer, seek, speed, mute — fully built with HTMLAudioElement.</div>
+                <div class="api-card-link">Open Audio Demo →</div>
+            </a>
+
+            <a href="video.html" class="api-card" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);text-decoration:none;display:flex;flex-direction:column;border-radius:20px;padding:28px;transition:all .3s;border:1px solid rgba(255,255,255,.1)">
+                <div class="api-icon" style="background:linear-gradient(135deg,#b91c1c,#ef4444)">🎥</div>
+                <div class="api-card-title">Video API</div>
+                <div class="api-card-desc">Custom video player with PiP, fullscreen, frame capture — built on the HTMLVideoElement API.</div>
+                <div class="api-card-link">Open Video Demo →</div>
+            </a>
+
+            <a href="clipboard.html" class="api-card" style="background:linear-gradient(135deg,#500724,#be185d);text-decoration:none;display:flex;flex-direction:column;border-radius:20px;padding:28px;transition:all .3s;border:1px solid rgba(255,255,255,.1)">
+                <div class="api-icon" style="background:linear-gradient(135deg,#9d174d,#ec4899)">📋</div>
+                <div class="api-card-title">Clipboard API</div>
+                <div class="api-card-desc">Copy templates, paste content, track clipboard history — Async Clipboard API in action.</div>
+                <div class="api-card-link">Open Clipboard Demo →</div>
+            </a>
+
+            <a href="notifications.html" class="api-card api-card-notify">
+                <div class="api-icon" style="background:linear-gradient(135deg,#78350f,#f59e0b)">🔔</div>
+                <div class="api-card-title">Notifications API</div>
+                <div class="api-card-desc">Request permission and fire browser push notifications for pickup reminders and eco alerts.</div>
+                <div class="api-card-link">Open Notifications Demo →</div>
+            </a>
+
+            <a href="websocket.html" class="api-card" style="background:linear-gradient(135deg,#083344,#0891b2);text-decoration:none;display:flex;flex-direction:column;border-radius:20px;padding:28px;transition:all .3s;border:1px solid rgba(255,255,255,.1)">
+                <div class="api-icon" style="background:linear-gradient(135deg,#0e7490,#06b6d4)">🔌</div>
+                <div class="api-card-title">WebSocket API</div>
+                <div class="api-card-desc">Real-time chat with EcoCycle support bot and live pickup feed — powered by WebSocket API.</div>
+                <div class="api-card-link" style="color:rgba(255,255,255,.8);font-weight:700;font-size:.82rem;margin-top:auto;padding-top:16px">Open WebSocket Demo → <span style="background:rgba(255,255,255,.2);border-radius:50px;padding:2px 8px;font-size:.7rem;margin-left:4px">NEW</span></div>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- =============================================================
+     QUICK API SNAPSHOT
+============================================= -->
+<div style="background:white;padding:48px 0 64px">
+<div class="max-w-5xl mx-auto px-6">
+
+    <div class="text-center" style="margin-bottom:36px">
+        <div class="section-label">🔬 Quick Demos</div>
+        <h2 class="section-heading">Try APIs Inline</h2>
+        <p class="section-subtext mx-auto text-center">Quick demos right here. For the full experience, click any card in the API Hub above.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+
+        <!-- Geolocation -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#2563eb">📍 Geolocation API</div>
+            <p class="api-section-desc">Detect your position to find the nearest e-waste center.</p>
+            <button id="geoBtn" class="btn-api btn-blue" style="margin-bottom:12px">🎯 Get My Location</button>
+            <div id="locationResult" class="result-box">Location will appear here...</div>
+            <a href="geolocation.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#2563eb;font-weight:600">Open Full Demo →</a>
+        </div>
+
+        <!-- LocalStorage -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#7c3aed">💾 Local Storage API</div>
+            <p class="api-section-desc">Persist your pickup address in the browser.</p>
+            <input type="text" id="pickupAddress" placeholder="Enter Pickup Address" class="input-styled mb-4" style="margin-bottom:12px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button id="saveAddrBtn" class="btn-api btn-purple">💾 Save</button>
+                <button id="loadAddrBtn" class="btn-api btn-gray">📂 Load</button>
+            </div>
+            <div id="savedAddress" class="result-box" style="margin-top:12px">Saved address will appear here.</div>
+            <a href="localstorage.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#7c3aed;font-weight:600">Open Full Demo →</a>
+        </div>
+
+        <!-- File API -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#9d174d">📁 File API</div>
+            <p class="api-section-desc">Upload an image of your e-waste item and preview it.</p>
+            <label style="display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed #fbcfe8;border-radius:12px;padding:20px;cursor:pointer;background:#fdf2f8;margin-bottom:12px">
+                <span style="font-size:1.8rem">📤</span>
+                <span style="font-weight:600;color:#9d174d;font-size:.9rem">Click to upload image</span>
+                <input type="file" id="fileInput" accept="image/*" style="display:none">
+            </label>
+            <img id="imagePreview" style="display:none;width:100%;border-radius:10px;max-height:180px;object-fit:cover">
+            <a href="fileapi.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#9d174d;font-weight:600">Open Full Demo →</a>
+        </div>
+
+        <!-- Audio API -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#4338ca">🎵 Audio API</div>
+            <p class="api-section-desc">Native audio controls for our eco-awareness track.</p>
+            <audio id="ecoAudio" controls style="width:100%;border-radius:10px;margin-bottom:12px">
+                <source src="audio.mp3" type="audio/mpeg">
+            </audio>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="audioPlayBtn"  class="btn-api btn-green" style="padding:8px 16px">▶</button>
+                <button id="audioPauseBtn" class="btn-api btn-red"   style="padding:8px 16px">⏸</button>
+                <button id="audioMuteBtn"  class="btn-api btn-gray"  style="padding:8px 16px">🔇</button>
+            </div>
+            <a href="audio.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#4338ca;font-weight:600">Open Custom Player →</a>
+        </div>
+
+        <!-- Video API -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#b91c1c">🎥 Video API</div>
+            <p class="api-section-desc">E-waste awareness video with playback controls.</p>
+            <video id="ecoVideo" controls style="width:100%;border-radius:10px;margin-bottom:12px;max-height:200px">
+                <source src="video.mp4" type="video/mp4">
+            </video>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="videoPlayBtn"       class="btn-api btn-green"  style="padding:8px 14px">▶</button>
+                <button id="videoPauseBtn"      class="btn-api btn-red"    style="padding:8px 14px">⏸</button>
+                <button id="videoFullscreenBtn" class="btn-api btn-purple" style="padding:8px 14px">⛶</button>
+            </div>
+            <a href="video.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#b91c1c;font-weight:600">Open Custom Player →</a>
+        </div>
+
+        <!-- Clipboard API -->
+        <div class="api-section-card">
+            <div class="api-section-title" style="color:#9d174d">📋 Clipboard API</div>
+            <p class="api-section-desc">Copy pickup info to clipboard with one click.</p>
+            <input type="text" id="copyText" value="EcoCycle Pickup Request Confirmed!" class="input-styled" style="margin-bottom:12px">
+            <button id="copyBtn" class="btn-api btn-pink">📋 Copy Text</button>
+            <div id="copyStatus" class="result-box" style="margin-top:12px;min-height:36px"></div>
+            <a href="clipboard.html" style="display:inline-block;margin-top:10px;font-size:.82rem;color:#9d174d;font-weight:600">Open Full Demo →</a>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<!-- =============================================
+     CONTACT
+============================================= -->
+<section id="contact" class="py-24">
+<div class="max-w-5xl mx-auto px-6 text-center">
+
+    <div class="section-label" style="background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2); margin-bottom:16px">📬 Get in Touch</div>
+    <h2 class="section-heading" style="color:white; margin-bottom:16px">Contact EcoCycle</h2>
+    <p class="text-lg mb-12" style="color:rgba(255,255,255,.7)">Join our mission to make e-waste disposal safer and more sustainable for everyone.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="contact-card">
+            <div class="text-3xl mb-3">📧</div>
+            <h3 class="text-xl font-bold text-white mb-2">Email</h3>
+            <p style="color:rgba(255,255,255,.7)">support@ecocycle.com</p>
+        </div>
+        <div class="contact-card">
+            <div class="text-3xl mb-3">📞</div>
+            <h3 class="text-xl font-bold text-white mb-2">Phone</h3>
+            <p style="color:rgba(255,255,255,.7)">+91 9876543210</p>
+        </div>
+        <div class="contact-card">
+            <div class="text-3xl mb-3">📍</div>
+            <h3 class="text-xl font-bold text-white mb-2">Location</h3>
+            <p style="color:rgba(255,255,255,.7)">Bangalore, India</p>
+        </div>
+    </div>
+
+</div>
+</section>
+
+<!-- =============================================
+     RECENT ACTIVITIES
+============================================= -->
+<section class="py-20 bg-white">
+<div class="max-w-6xl mx-auto px-6">
+
+    <h2 class="section-heading text-center mb-10">Recent Activities</h2>
+
+    <div id="activityLog" class="bg-gray-50 p-8 rounded-2xl border border-gray-200 min-h-16 text-gray-500">
+        No activities yet — schedule your first pickup!
+    </div>
+
+</div>
+</section>
+
+<!-- =============================================
+     FOOTER
+============================================= -->
+<footer class="py-12">
+<div class="max-w-6xl mx-auto px-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+        <div>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="logo-icon" style="width:36px;height:36px;font-size:1.1rem">♻</div>
+                <span class="text-xl font-bold text-white">EcoCycle</span>
+            </div>
+            <p style="color:rgba(255,255,255,.45); font-size:.9rem; line-height:1.7">Promoting sustainable e-waste management through technology, awareness, and responsible recycling practices.</p>
+        </div>
+
+        <div>
+            <h3 class="text-lg font-semibold text-white mb-4">Quick Links</h3>
+            <ul class="space-y-2" style="color:rgba(255,255,255,.5); font-size:.9rem">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#events-demo">JS Events</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#apis">HTML5 APIs</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h3 class="text-lg font-semibold text-white mb-4">API Demo Pages</h3>
+            <ul class="space-y-2" style="color:rgba(255,255,255,.5); font-size:.9rem">
+                <li><a href="canvas.html">🎨 Canvas API Demo</a></li>
+                <li><a href="dragdrop.html">🖱️ Drag &amp; Drop Demo</a></li>
+            </ul>
+            <div class="mt-6" style="color:rgba(255,255,255,.4); font-size:.8rem">
+                <p>📧 ecocycle@example.com</p>
+                <p class="mt-1">📞 +91 98765 43210</p>
+                <p class="mt-1">📍 Bangalore, India</p>
+            </div>
+        </div>
+
+    </div>
+
+    <hr style="border-color:rgba(255,255,255,.08); margin: 32px 0">
+
+    <div class="text-center" style="color:rgba(255,255,255,.3); font-size:.82rem">
+        © 2026 EcoCycle | E-Waste Collection Portal | Built with HTML5, Tailwind CSS, HTML5 APIs &amp; JavaScript Events
+    </div>
+
+</div>
+</footer>
+
+<!-- =============================================
+     SCHEDULE PICKUP MODAL
+============================================= -->
+<div id="pickupModal">
+    <div class="modal-content">
+        <button id="modalCloseBtn" class="modal-close" aria-label="Close">✕</button>
+
+        <div class="text-center mb-6">
+            <div class="logo-icon" style="margin:0 auto 12px; width:52px; height:52px; font-size:1.6rem">♻</div>
+            <h2 class="text-2xl font-bold text-green-700">Schedule E-Waste Pickup</h2>
+            <p class="text-gray-500 text-sm mt-1">Fill in your details and we'll take care of the rest</p>
+        </div>
+
+        <form id="pickupForm" class="space-y-4" novalidate>
+            <div>
+                <input type="text"  id="pName"    placeholder="Full Name *"       class="input-styled" autocomplete="name">
+                <div class="field-error" id="err-pName">⚠ Full name is required</div>
+            </div>
+            <div>
+                <input type="email" id="pEmail"   placeholder="Email Address *"   class="input-styled" autocomplete="email">
+                <div class="field-error" id="err-pEmail">⚠ Valid email is required</div>
+            </div>
+            <div>
+                <input type="tel"   id="pPhone"   placeholder="Phone Number *"    class="input-styled" autocomplete="tel">
+                <div class="field-error" id="err-pPhone">⚠ Phone number is required</div>
+            </div>
+            <div>
+                <input type="date"  id="pDate"    class="input-styled">
+                <div class="field-error" id="err-pDate">⚠ Please select a pickup date</div>
+            </div>
+
+            <div>
+                <select id="pType" class="input-styled">
+                    <option value="">Select E-Waste Type</option>
+                    <option>Mobile Phone</option>
+                    <option>Laptop</option>
+                    <option>Battery</option>
+                    <option>Computer Accessories</option>
+                    <option>Mixed Electronics</option>
+                </select>
+                <div class="field-error" id="err-pType">⚠ Please select e-waste type</div>
+            </div>
+
+            <div>
+                <div class="char-counter-wrap">
+                    <textarea id="pAddress" rows="3" placeholder="Pickup Address *" class="input-styled" style="resize:vertical;padding-bottom:28px" maxlength="200"></textarea>
+                    <span class="char-count-badge" id="modalCharCount">0 / 200</span>
+                </div>
+                <div class="field-error" id="err-pAddress">⚠ Pickup address is required</div>
+            </div>
+
+            <button type="submit" class="btn-primary w-full" style="display:block;text-align:center;padding:14px">
+                ✅ Submit Pickup Request
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT  — ALL addEventListener()
+============================================= -->
+<script>
+'use strict';
+
+/* =============================================
+   HELPER
+============================================= */
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+
+/* =============================================
+   1. MOBILE NAV
+============================================= */
+$('hamburger').addEventListener('click', function() {
+    $('mobileNav').classList.toggle('open');
+    this.classList.toggle('open');
+});
+
+// Close mobile nav when a link is clicked
+$$('#mobileNav a, #mobilePickupBtn').forEach(el => {
+    el.addEventListener('click', () => {
+        $('mobileNav').classList.remove('open');
+        $('hamburger').classList.remove('open');
+    });
+});
+
+/* =============================================
+   2. HERO PARTICLES
+============================================= */
+(function createParticles() {
+    const container = $('particles');
+    for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 60 + 20;
+        p.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            left: ${Math.random() * 100}%;
+            bottom: ${Math.random() * -20}%;
+            animation-duration: ${Math.random() * 15 + 10}s;
+            animation-delay: ${Math.random() * 8}s;
+        `;
+        container.appendChild(p);
+    }
+})();
+
+/* =============================================
+   3. COUNTER ANIMATION (Intersection Observer)
+============================================= */
+function animateCounter(id, target) {
+    const el = $(id);
+    if (!el) return;
+    let count = 0;
+    const step = target / 80;
+    const interval = setInterval(() => {
+        count = Math.min(count + step, target);
+        el.innerText = Math.floor(count).toLocaleString();
+        if (count >= target) clearInterval(interval);
+    }, 18);
+}
+
+const counterSection = document.querySelector('.impact-section');
+let countersStarted = false;
+const counterObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !countersStarted) {
+        countersStarted = true;
+        animateCounter('devicesCounter', 15000);
+        animateCounter('usersCounter',   7500);
+        animateCounter('wasteCounter',   12);
+        animateCounter('carbonCounter',  20);
+    }
+}, { threshold: 0.3 });
+if (counterSection) counterObserver.observe(counterSection);
+
+/* =============================================
+   4. SCROLL EVENTS
+   - Progress bar
+   - Scroll-to-top button
+   - Scroll stats display
+   - Navbar shrink
+============================================= */
+let lastScrollY = 0;
+const scrollTopBtn   = $('scrollTopBtn');
+const scrollProgress = $('scrollProgress');
+
+window.addEventListener('scroll', function() {
+    const scrollY   = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct       = Math.round((scrollY / docHeight) * 100);
+
+    // Progress bar
+    scrollProgress.style.width = pct + '%';
+
+    // Scroll-to-top button
+    if (scrollY > 400) {
+        scrollTopBtn.classList.add('visible');
+    } else {
+        scrollTopBtn.classList.remove('visible');
+    }
+
+    // Nav shrink on scroll
+    const header = $('mainHeader');
+    if (scrollY > 60) {
+        header.classList.add('scrolled');
+    } else {
+        header.classList.remove('scrolled');
+    }
+
+    // Live scroll stats
+    const scrollYEl  = $('scrollY');
+    const scrollPctEl = $('scrollPct');
+    const scrollDirEl = $('scrollDir');
+    if (scrollYEl) {
+        scrollYEl.textContent  = Math.round(scrollY) + ' px';
+        scrollPctEl.textContent = pct + '%';
+        scrollDirEl.textContent = scrollY > lastScrollY ? '↓ Down' : '↑ Up';
+    }
+    lastScrollY = scrollY;
+});
+
+// Scroll to top
+scrollTopBtn.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* =============================================
+   5. RESIZE EVENT – viewport dimensions
+============================================= */
+let resizeTimer;
+function updateWindowSize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    let bp = 'xs (<640px)';
+    if (w >= 1280) bp = 'xl (≥1280px)';
+    else if (w >= 1024) bp = 'lg (≥1024px)';
+    else if (w >= 768)  bp = 'md (≥768px)';
+    else if (w >= 640)  bp = 'sm (≥640px)';
+
+    const wEl = $('winWidth'), hEl = $('winHeight'), bEl = $('breakpoint');
+    if (wEl) { wEl.textContent = w + ' px'; hEl.textContent = h + ' px'; bEl.textContent = bp; }
+
+    // Show toast
+    const toast = $('resizeToast');
+    toast.textContent = `📐 ${w} × ${h} — ${bp}`;
+    toast.style.display = 'block';
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+
+window.addEventListener('resize', updateWindowSize);
+
+// Set initial values on load
+window.addEventListener('load', function() {
+    updateWindowSize();
+    // Load saved data
+    const points  = parseInt(localStorage.getItem('points')  || '0');
+    const pickups = parseInt(localStorage.getItem('pickups') || '0');
+    $('rewardPoints').innerText = points;
+    $('pickupCount').innerText  = pickups;
+});
+
+/* =============================================
+   6. KEYDOWN EVENT – global shortcuts + tracker
+============================================= */
+window.addEventListener('keydown', function(e) {
+    // Show/hide key hint
+    const hint = $('keyHint');
+    hint.style.display = 'block';
+    clearTimeout(window._hintTimer);
+    window._hintTimer = setTimeout(() => { hint.style.display = 'none'; }, 2500);
+
+    // Shortcut: P → open pickup modal
+    if (e.key === 'p' || e.key === 'P') {
+        if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+            const active = document.activeElement;
+            const isTyping = ['INPUT','TEXTAREA','SELECT'].includes(active.tagName);
+            if (!isTyping) {
+                e.preventDefault();
+                openModal();
+            }
+        }
+    }
+    // Shortcut: Escape → close modals
+    if (e.key === 'Escape') {
+        closeModal();
+        closeGalleryModalDirect();
+        $('customContextMenu').style.display = 'none';
+    }
+});
+
+// Keyboard tracker display
+const keyDisplay = $('keyDisplay');
+if (keyDisplay) {
+    keyDisplay.addEventListener('focus', function() {
+        this.textContent = '';
+        this.style.color = '#4ade80';
+    });
+    keyDisplay.addEventListener('blur', function() {
+        if (!this.textContent.trim()) this.textContent = 'Click here and press any key…';
+    });
+    // Make div focusable
+    keyDisplay.setAttribute('tabindex', '0');
+    keyDisplay.style.cursor = 'text';
+
+    keyDisplay.addEventListener('keydown', function(e) {
+        e.preventDefault();
+        const span = document.createElement('span');
+        span.className = 'keyCombo';
+        span.id = 'keyCombo';
+
+        let label = e.key;
+        if (e.ctrlKey  && e.key !== 'Control')  label = 'Ctrl+' + label;
+        if (e.shiftKey && e.key !== 'Shift')    label = 'Shift+' + label;
+        if (e.altKey   && e.key !== 'Alt')      label = 'Alt+' + label;
+        if (e.metaKey  && e.key !== 'Meta')     label = 'Meta+' + label;
+
+        span.style.cssText = `
+            display:inline-block;
+            background:rgba(74,222,128,.15);
+            border:1px solid rgba(74,222,128,.3);
+            border-radius:6px;
+            padding:2px 8px;
+            margin:2px;
+            font-size:.85rem;
+            color:#4ade80;
+            animation:fadeIn .15s ease;
+        `;
+        span.textContent = label === ' ' ? 'Space' : label;
+
+        if (this.childElementCount > 12) this.innerHTML = '';
+        this.appendChild(span);
+    });
+
+    // KEYUP event — show "released" message
+    keyDisplay.addEventListener('keyup', function(e) {
+        const upEl = $('keyUpDisplay');
+        if (upEl) {
+            upEl.textContent = `↑ keyup: "${e.key === ' ' ? 'Space' : e.key}" released`;
+            upEl.style.color = '#2dd4bf';
+            clearTimeout(window._keyUpTimer);
+            window._keyUpTimer = setTimeout(() => {
+                upEl.textContent = '';
+            }, 1500);
+        }
+    });
+}
+
+/* =============================================
+   7. INPUT EVENT – live char counter (demo section)
+============================================= */
+const liveInput = $('liveInput');
+const charCount = $('charCount');
+if (liveInput) {
+    liveInput.addEventListener('input', function() {
+        const len = this.value.length;
+        const max = parseInt(this.getAttribute('maxlength') || 150);
+        charCount.textContent = `${len} / ${max}`;
+        charCount.className = 'char-count-badge';
+        if (len >= max)         charCount.classList.add('limit');
+        else if (len >= max * .8) charCount.classList.add('warn');
+    });
+}
+
+// Pickup modal textarea char counter
+const pAddress     = $('pAddress');
+const modalCharCount = $('modalCharCount');
+if (pAddress) {
+    pAddress.addEventListener('input', function() {
+        const len = this.value.length;
+        modalCharCount.textContent = `${len} / 200`;
+        modalCharCount.className = 'char-count-badge';
+        if (len >= 200)      modalCharCount.classList.add('limit');
+        else if (len >= 160) modalCharCount.classList.add('warn');
+    });
+}
+
+/* =============================================
+   8. FOCUS & BLUR EVENTS – field highlight
+============================================= */
+const focusPairs = [
+    { input: 'focusName',  label: 'lbl-name'  },
+    { input: 'focusEmail', label: 'lbl-email' },
+    { input: 'focusPhone', label: 'lbl-phone' },
+];
+
+focusPairs.forEach(({ input, label }) => {
+    const inp = $(input);
+    const lbl = $(label);
+    if (!inp || !lbl) return;
+
+    inp.addEventListener('focus', function() {
+        lbl.classList.add('active');
+    });
+
+    inp.addEventListener('blur', function() {
+        lbl.classList.remove('active');
+    });
+});
+
+/* =============================================
+   9. MOUSEOVER & MOUSEOUT – service card tooltips
+============================================= */
+[0, 1, 2].forEach(i => {
+    const card    = $(`svc-${i}`);
+    const tooltip = $(`tip-${i}`);
+    if (!card || !tooltip) return;
+
+    card.addEventListener('mouseover', function() {
+        tooltip.classList.add('visible');
+    });
+
+    card.addEventListener('mouseout', function() {
+        tooltip.classList.remove('visible');
+    });
+});
+
+/* =============================================
+   10. MOUSEOVER & MOUSEOUT – color swatches
+============================================= */
+const swatches   = $$('#swatchRow .swatch');
+const swatchResult = $('swatchResult');
+
+swatches.forEach(swatch => {
+    swatch.addEventListener('mouseover', function() {
+        const color = this.dataset.color;
+        const name  = this.dataset.name;
+        swatchResult.style.background = color;
+        swatchResult.style.color = '#fff';
+        swatchResult.textContent = name + ' — ' + color;
+    });
+
+    swatch.addEventListener('mouseout', function() {
+        swatchResult.style.background = '#f3f4f6';
+        swatchResult.style.color = '#6b7280';
+        swatchResult.textContent = 'Hover a color to preview it here…';
+    });
+
+    swatch.addEventListener('click', function() {
+        $$('#swatchRow .swatch').forEach(s => s.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+/* =============================================
+   11. DRAG & DROP EVENTS
+   - dragstart, drag, dragend (on items)
+   - dragover, dragenter, dragleave, drop (on zones)
+============================================= */
+let draggedItem = null;
+let dragCorrect = 0;
+let dragTotal   = 0;
+
+$$('.drag-item').forEach(item => {
+    item.addEventListener('dragstart', function(e) {
+        draggedItem = this;
+        this.style.opacity = '0.5';
+        this.style.transform = 'scale(0.95)';
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', this.dataset.type);
+    });
+
+    item.addEventListener('drag', function() {
+        // continuous drag — subtle feedback
+        this.style.boxShadow = '0 8px 24px rgba(0,0,0,.15)';
+    });
+
+    item.addEventListener('dragend', function() {
+        this.style.opacity = '1';
+        this.style.transform = 'none';
+        this.style.boxShadow = '';
+        draggedItem = null;
+    });
+});
+
+$$('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', function(e) {
+        e.preventDefault(); // allow drop
+        e.dataTransfer.dropEffect = 'move';
+    });
+
+    zone.addEventListener('dragenter', function(e) {
+        e.preventDefault();
+        this.style.transform = 'scale(1.04)';
+        this.style.boxShadow = '0 8px 24px rgba(0,0,0,.15)';
+    });
+
+    zone.addEventListener('dragleave', function() {
+        this.style.transform = 'none';
+        this.style.boxShadow = '';
+    });
+
+    zone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.transform = 'none';
+        this.style.boxShadow = '';
+
+        if (!draggedItem) return;
+        const accept  = this.dataset.accept;
+        const type    = draggedItem.dataset.type;
+        const result  = this.querySelector('.drop-result');
+        dragTotal++;
+
+        if (type === accept) {
+            // Correct!
+            dragCorrect++;
+            draggedItem.style.background = '#dcfce7';
+            draggedItem.style.borderColor = '#22c55e';
+            draggedItem.style.color       = '#15803d';
+            draggedItem.draggable         = false;
+            draggedItem.style.cursor      = 'default';
+            draggedItem.textContent       = '✅ ' + draggedItem.textContent.trim();
+            this.appendChild(draggedItem);
+            if (result) { result.textContent = '✅ Correct!'; result.style.color = '#16a34a'; }
+            this.style.borderColor = '#22c55e';
+            this.style.background  = '#dcfce7';
+        } else {
+            // Wrong bin!
+            draggedItem.style.background  = '#fee2e2';
+            draggedItem.style.borderColor = '#ef4444';
+            draggedItem.style.color       = '#b91c1c';
+            setTimeout(() => {
+                draggedItem.style.background  = '';
+                draggedItem.style.borderColor = '';
+                draggedItem.style.color       = '';
+            }, 800);
+            if (result) {
+                result.textContent = '❌ Wrong bin!';
+                result.style.color = '#ef4444';
+                setTimeout(() => { result.textContent = 'Drop here'; result.style.color = ''; }, 1500);
+            }
+        }
+
+        const score = $('dragScore');
+        if (score) {
+            if (dragCorrect === 4) {
+                score.innerHTML = '🎉 <strong>All sorted correctly!</strong> You earned 🌱 20 Eco Points!';
+                score.style.color = '#16a34a';
+            } else {
+                score.textContent = `✅ ${dragCorrect} correct so far — keep sorting!`;
+            }
+        }
+    });
+});
+
+/* =============================================
+   12. CHANGE EVENT – category selector
+============================================= */
+const categoryData = {
+    phone:       { icon: '📱', title: 'Mobile Phones', tip: 'Contains lithium, cobalt & glass. Please remove SIM cards and do a factory reset before recycling.' },
+    laptop:      { icon: '💻', title: 'Laptops & Computers', tip: 'Contains hazardous metals & circuit boards. Always remove batteries separately. Data destruction guaranteed.' },
+    battery:     { icon: '🔋', title: 'Batteries & Power Banks', tip: '⚠ Never puncture or put in regular trash! Lithium batteries are a fire hazard. We handle them safely.' },
+    accessories: { icon: '🖨', title: 'Computer Accessories', tip: 'Keyboards, mice, cables, printers — all accepted. Plastics and metals are recovered and reused.' },
+    mixed:       { icon: '📦', title: 'Mixed Electronics', tip: 'Not sure? No problem! Our team categorises and routes everything to the correct recycling stream.' },
+};
+
+$('categorySelect').addEventListener('change', function() {
+    const info = $('categoryInfo');
+    const val  = this.value;
+    if (!val) {
+        info.classList.remove('show');
+        return;
+    }
+    const d = categoryData[val];
+    info.innerHTML = `<strong>${d.icon} ${d.title}</strong><br><span style="font-size:.88rem;color:#6b7280;margin-top:4px;display:block">${d.tip}</span>`;
+    info.classList.add('show');
+});
+
+/* =============================================
+   12. DBLCLICK EVENT – like cards
+============================================= */
+[0, 1, 2].forEach(i => {
+    const card = $(`bcard-${i}`);
+    if (!card) return;
+    card.addEventListener('dblclick', function() {
+        this.classList.toggle('liked');
+        const heart = this.querySelector('.card-like');
+        if (this.classList.contains('liked')) {
+            heart.style.color = '#ef4444';
+        } else {
+            heart.style.color = '';
+        }
+    });
+});
+
+// Demo like card in events section
+let demoLikeCounter = 0;
+const demoLikeCard = $('demoLikeCard');
+if (demoLikeCard) {
+    demoLikeCard.addEventListener('dblclick', function() {
+        demoLikeCounter++;
+        $('demoLikeCount').textContent = demoLikeCounter;
+        const heart = $('demoLikeHeart');
+        heart.style.opacity = '1';
+        heart.style.color = '#ef4444';
+        heart.style.transform = 'scale(1.4)';
+        setTimeout(() => { heart.style.transform = 'scale(1)'; }, 300);
+    });
+}
+
+/* =============================================
+   13. CONTEXTMENU EVENT – custom right-click menu
+============================================= */
+const ctxMenu = $('customContextMenu');
+
+function showCtxMenu(x, y, imgIdx) {
+    ctxMenu.style.left = x + 'px';
+    ctxMenu.style.top  = y + 'px';
+    ctxMenu.style.display = 'block';
+    ctxMenu._imgIdx = imgIdx;
+
+    // Position within viewport
+    const rect = ctxMenu.getBoundingClientRect();
+    if (rect.right  > window.innerWidth)  ctxMenu.style.left = (x - rect.width)  + 'px';
+    if (rect.bottom > window.innerHeight) ctxMenu.style.top  = (y - rect.height) + 'px';
+}
+
+function hideCtxMenu() {
+    ctxMenu.style.display = 'none';
+}
+
+// Attach to gallery images
+$$('.gallery-ctx').forEach((el, i) => {
+    el.addEventListener('contextmenu', function(e) {
+        e.preventDefault(); // prevent default browser menu
+        showCtxMenu(e.clientX, e.clientY, i);
+    });
+    el.addEventListener('click', function() {
+        openGalleryModal(i);
+    });
+});
+
+// Attach to context demo area too
+const ctxDemoArea = $('ctxDemoArea');
+if (ctxDemoArea) {
+    ctxDemoArea.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        showCtxMenu(e.clientX, e.clientY, -1);
+    });
+}
+
+// Context menu actions
+$('ctxView').addEventListener('click', function() {
+    const idx = ctxMenu._imgIdx;
+    if (idx >= 0) openGalleryModal(idx);
+    hideCtxMenu();
+});
+$('ctxSchedule').addEventListener('click', function() {
+    openModal();
+    hideCtxMenu();
+});
+$('ctxShare').addEventListener('click', function() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('🔗 Link copied to clipboard!');
+    }).catch(() => {
+        showToast('❌ Could not copy link');
+    });
+    hideCtxMenu();
+});
+$('ctxCancel').addEventListener('click', hideCtxMenu);
+
+// Close context menu on click elsewhere
+document.addEventListener('click', function(e) {
+    if (!ctxMenu.contains(e.target)) hideCtxMenu();
+});
+document.addEventListener('scroll', hideCtxMenu, true);
+
+/* =============================================
+   14. SUBMIT EVENT – form validation
+============================================= */
+// Demo contact form
+$('demoContactForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // prevent default form submission
+
+    let valid = true;
+
+    function validate(fieldId, errorId, test) {
+        const field = $(fieldId);
+        const err   = $(errorId);
+        if (!test(field.value.trim())) {
+            field.classList.add('invalid');
+            field.classList.remove('valid');
+            err.classList.add('show');
+            valid = false;
+        } else {
+            field.classList.remove('invalid');
+            field.classList.add('valid');
+            err.classList.remove('show');
+        }
+    }
+
+    validate('demoName',  'err-demoName',  v => v.length >= 2);
+    validate('demoEmail', 'err-demoEmail', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    validate('demoMsg',   'err-demoMsg',   v => v.length >= 5);
+
+    if (valid) {
+        $('formSuccess').style.display = 'block';
+        this.reset();
+        $$('#demoContactForm input, #demoContactForm textarea').forEach(f => f.classList.remove('valid'));
+        setTimeout(() => { $('formSuccess').style.display = 'none'; }, 4000);
+    }
+});
+
+// Pickup form submit
+$('pickupForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    let valid = true;
+
+    function validateField(fieldId, errorId, test) {
+        const field = $(fieldId);
+        const err   = $(errorId);
+        const val   = field.value.trim();
+        if (!test(val)) {
+            field.classList.add('invalid');
+            field.classList.remove('valid');
+            err.classList.add('show');
+            valid = false;
+        } else {
+            field.classList.remove('invalid');
+            field.classList.add('valid');
+            err.classList.remove('show');
+        }
+    }
+
+    validateField('pName',    'err-pName',    v => v.length >= 2);
+    validateField('pEmail',   'err-pEmail',   v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    validateField('pPhone',   'err-pPhone',   v => v.length >= 6);
+    validateField('pDate',    'err-pDate',    v => v.length > 0);
+    validateField('pType',    'err-pType',    v => v.length > 0);
+    validateField('pAddress', 'err-pAddress', v => v.length >= 5);
+
+    if (valid) submitPickup();
+});
+
+/* =============================================
+   MODAL OPEN / CLOSE
+============================================= */
+function openModal() {
+    $('pickupModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+    $('pickupModal').classList.remove('open');
+    document.body.style.overflow = '';
+    // Clear errors
+    $$('#pickupForm .field-error').forEach(e => e.classList.remove('show'));
+    $$('#pickupForm input, #pickupForm select, #pickupForm textarea').forEach(f => {
+        f.classList.remove('valid','invalid');
+    });
+}
+
+// Buttons that open the modal
+['navScheduleBtn','heroPickupBtn','mobilePickupBtn','scheduleBtn0'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('click', openModal);
+});
+
+// Close button
+$('modalCloseBtn').addEventListener('click', closeModal);
+
+// Close on backdrop click
+$('pickupModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// Real-time validation in modal form (blur on fields)
+['pName','pEmail','pPhone','pAddress'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('focus', function() {
+        const lbl = document.querySelector(`label[for="${id}"]`);
+        if (lbl) lbl.classList.add('active');
+    });
+    el.addEventListener('blur', function() {
+        const lbl = document.querySelector(`label[for="${id}"]`);
+        if (lbl) lbl.classList.remove('active');
+    });
+});
+
+/* =============================================
+   SUBMIT PICKUP (after validation)
+============================================= */
+function submitPickup() {
+    let pickups = parseInt(localStorage.getItem('pickups') || '0') + 1;
+    let points  = parseInt(localStorage.getItem('points')  || '0') + 50;
+
+    localStorage.setItem('pickups', pickups);
+    localStorage.setItem('points',  points);
+
+    $('pickupCount').innerText  = pickups;
+    $('rewardPoints').innerText = points;
+
+    const log = $('activityLog');
+    const now = new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' });
+    log.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e5e7eb">
+        <span style="color:#16a34a;font-size:1.2rem">✅</span>
+        <div><strong>Pickup Scheduled</strong> — <span style="color:#6b7280;font-size:.85rem">${now}</span><br>
+        <span style="font-size:.85rem;color:#16a34a">+50 reward points earned</span></div>
+    </div>` + log.innerHTML;
+
+    showToast('🎉 Pickup Scheduled! You earned 50 reward points!');
+    closeModal();
+    $('pickupForm').reset();
+}
+
+/* =============================================
+   TOAST HELPER
+============================================= */
+function showToast(msg) {
+    const toast = $('resizeToast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+/* =============================================
+   GEOLOCATION
+============================================= */
+$('geoBtn').addEventListener('click', function() {
+    const output = $('locationResult');
+    output.innerHTML = '<span style="color:#6b7280">📡 Detecting your location...</span>';
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                output.innerHTML = `
+                    <div style="display:grid;gap:6px">
+                        <div>🌐 <strong>Latitude:</strong> ${pos.coords.latitude.toFixed(6)}</div>
+                        <div>🌐 <strong>Longitude:</strong> ${pos.coords.longitude.toFixed(6)}</div>
+                        <div>🎯 <strong>Accuracy:</strong> ±${Math.round(pos.coords.accuracy)} meters</div>
+                        <div style="margin-top:8px;color:#16a34a;font-weight:600">✅ Nearest center: Whitefield E-Waste Hub, 2.3 km away</div>
+                    </div>`;
+            },
+            function(err) {
+                output.innerHTML = `<span style="color:#ef4444">❌ Unable to retrieve location: ${err.message}</span>`;
+            }
+        );
+    } else {
+        output.innerHTML = '<span style="color:#ef4444">❌ Geolocation not supported by your browser.</span>';
+    }
+});
+
+/* =============================================
+   LOCAL STORAGE
+============================================= */
+$('saveAddrBtn').addEventListener('click', function() {
+    const address = $('pickupAddress').value.trim();
+    if (!address) { showToast('⚠ Please enter an address first!'); return; }
+    localStorage.setItem('pickupAddress', address);
+    const el = $('savedAddress');
+    el.innerHTML = '<span style="color:#16a34a;font-weight:600">✅ Address saved successfully!</span>';
+    setTimeout(() => { el.innerHTML = `<strong>Saved:</strong> ${address}`; }, 1500);
+});
+
+$('loadAddrBtn').addEventListener('click', function() {
+    const saved = localStorage.getItem('pickupAddress');
+    $('savedAddress').innerHTML = saved
+        ? `<strong>📍 Saved Address:</strong> ${saved}`
+        : '<span style="color:#9ca3af">No address found in storage.</span>';
+});
+
+/* =============================================
+   FILE API
+============================================= */
+$('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.addEventListener('load', function(ev) {
+        const img = $('imagePreview');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+    });
+    reader.readAsDataURL(file);
+});
+
+/* =============================================
+   AUDIO API
+============================================= */
+const audio = $('ecoAudio');
+$('audioPlayBtn').addEventListener('click',  () => audio.play());
+$('audioPauseBtn').addEventListener('click', () => audio.pause());
+$('audioMuteBtn').addEventListener('click',  () => { audio.muted = !audio.muted; $('audioMuteBtn').textContent = audio.muted ? '🔔' : '🔇'; });
+
+/* =============================================
+   VIDEO API
+============================================= */
+const video = $('ecoVideo');
+$('videoPlayBtn').addEventListener('click',       () => video.play());
+$('videoPauseBtn').addEventListener('click',      () => video.pause());
+$('videoFullscreenBtn').addEventListener('click', () => { if (video.requestFullscreen) video.requestFullscreen(); });
+
+/* =============================================
+   CLIPBOARD API
+============================================= */
+$('copyBtn').addEventListener('click', function() {
+    const text = $('copyText').value;
+    navigator.clipboard.writeText(text).then(function() {
+        const el = $('copyStatus');
+        el.innerHTML = '<span style="color:#16a34a;font-weight:600">✅ Text copied to clipboard!</span>';
+        setTimeout(() => { el.innerHTML = ''; }, 3000);
+    }).catch(function() {
+        $('copyStatus').innerHTML = '<span style="color:#ef4444">❌ Copy failed. Please try manually.</span>';
+    });
+});
+
+/* =============================================
+   GALLERY MODAL
+============================================= */
+const galleryData = [
+    {
+        src:   'img1.jpg',
+        title: 'E-Waste Collection Drive',
+        badge: '♻️ Community Event',
+        badgeColor: '#dcfce7', badgeText: '#15803d',
+        desc:  'Our community e-waste collection drives bring together residents, schools, and businesses to safely dispose of old electronics. Trained volunteers help categorise items, from smartphones and laptops to printers and cables. Every device collected prevents hazardous materials like lead, mercury, and cadmium from entering landfills. Join our next drive and earn 100 EcoCycle reward points!',
+        stats: [
+            { val: '2.4T',  lbl: 'E-Waste Collected' },
+            { val: '850+',  lbl: 'Participants' },
+            { val: '100%',  lbl: 'Responsibly Recycled' },
+        ]
+    },
+    {
+        src:   'img2.jpg',
+        title: 'Certified Recycling Process',
+        badge: '✅ ISO Certified',
+        badgeColor: '#dbeafe', badgeText: '#1d4ed8',
+        desc:  'EcoCycle partners with ISO 14001 certified recycling facilities in Bangalore. Each device undergoes a rigorous 5-step process: Intake → Secure Data Destruction → Manual Disassembly → Material Segregation → Safe Disposal or Refurbishment. Valuable metals like gold, silver, copper, and palladium are extracted and reused in new products, reducing the need for raw mining.',
+        stats: [
+            { val: '5',     lbl: 'Process Steps' },
+            { val: '98%',   lbl: 'Material Recovery' },
+            { val: 'ISO',   lbl: '14001 Certified' },
+        ]
+    },
+    {
+        src:   'img3.webp',
+        title: 'Green Initiative 2026',
+        badge: '🌱 Sustainability',
+        badgeColor: '#dcfce7', badgeText: '#166534',
+        desc:  'Our 2026 Green Initiative targets a 40% reduction in e-waste going to landfills across Bangalore. This includes expanding collection centers to 25 new locations, partnering with 500+ corporate offices for in-office pickup programs, launching a school e-literacy campaign reaching 10,000 students, and planting 1,000 trees for every 10 tonnes of e-waste processed.',
+        stats: [
+            { val: '40%',   lbl: 'Landfill Reduction Target' },
+            { val: '25',    lbl: 'New Centers' },
+            { val: '1000',  lbl: 'Trees Planted' },
+        ]
+    },
+];
+
+function openGalleryModal(idx) {
+    const d  = galleryData[idx];
+    const m  = $('galleryModal');
+    const mc = $('galleryModalContent');
+
+    $('galleryModalImg').src   = d.src;
+    $('galleryModalImg').alt   = d.title;
+    $('galleryModalTitle').textContent = d.title;
+    $('galleryModalDesc').textContent  = d.desc;
+
+    const badge = $('galleryModalBadge');
+    badge.textContent      = d.badge;
+    badge.style.background = d.badgeColor;
+    badge.style.color      = d.badgeText;
+
+    $('galleryModalStats').innerHTML = d.stats.map(s => `
+        <div style="text-align:center;padding:14px;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb">
+            <div style="font-size:1.4rem;font-weight:800;color:#15803d">${s.val}</div>
+            <div style="font-size:.75rem;color:#6b7280;margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${s.lbl}</div>
+        </div>`).join('');
+
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+        m.style.opacity  = '1';
+        mc.style.opacity = '1';
+        mc.style.transform = 'scale(1) translateY(0)';
+    });
+}
+
+function closeGalleryModalDirect() {
+    const m  = $('galleryModal');
+    const mc = $('galleryModalContent');
+    m.style.opacity  = '0';
+    mc.style.opacity = '0';
+    mc.style.transform = 'scale(.92) translateY(24px)';
+    setTimeout(() => {
+        m.style.display = 'none';
+        document.body.style.overflow = '';
+    }, 320);
+}
+
+// Gallery close buttons (addEventListener, no inline)
+$('galleryModal').addEventListener('click', function(e) {
+    if (e.target === this) closeGalleryModalDirect();
+});
+$('galleryCloseBtn').addEventListener('click', closeGalleryModalDirect);
+$('galleryGotItBtn').addEventListener('click', closeGalleryModalDirect);
+$('galleryBackBtn').addEventListener('click', closeGalleryModalDirect);
+
+// Gallery close button hover (mouseover / mouseout on gallery close btn)
+const gCloseBtn = $('galleryCloseBtn');
+gCloseBtn.addEventListener('mouseover', function() {
+    this.style.background = '#fee2e2';
+    this.style.color = '#ef4444';
+});
+gCloseBtn.addEventListener('mouseout', function() {
+    this.style.background = '#f3f4f6';
+    this.style.color = '#6b7280';
+});
+
+// Gallery modal buttons hover
+$('galleryGotItBtn').addEventListener('mouseover', function() { this.style.transform = 'translateY(-2px)'; });
+$('galleryGotItBtn').addEventListener('mouseout',  function() { this.style.transform = 'none'; });
+$('galleryBackBtn').addEventListener('mouseover',  function() { this.style.borderColor='#16a34a'; this.style.color='#16a34a'; });
+$('galleryBackBtn').addEventListener('mouseout',   function() { this.style.borderColor='#e5e7eb'; this.style.color='#374151'; });
+
+</script>
+
+</body>
+</html>

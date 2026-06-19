@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCycle – User Recycling Portal & Dashboard</title>
+    <meta name="description" content="Access your EcoCycle account, schedule doorstep e-waste pickups, track points, locate local drop-off centers, and claim recycling certificates.">
+
+    <!-- Fonts & Tailwind CSS CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        eco: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for micro-animations and custom components -->
+    <style>
+        body {
+            background-color: #f0fdf4;
+            background-image: radial-gradient(circle at 10% 20%, rgba(34, 197, 94, 0.05) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(20, 184, 166, 0.04) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-dark {
+            background: rgba(5, 46, 22, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .shimmer-btn {
+            background: linear-gradient(135deg, #22c55e 0%, #10b981 50%, #14b8a6 100%);
+            background-size: 200% auto;
+            transition: all 0.3s ease;
+        }
+        .shimmer-btn:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.4);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(22, 163, 74, 0.2);
+            border-radius: 9px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(22, 163, 74, 0.4);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        .pulse-effect {
+            animation: pulse-ring 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 antialiased font-sans flex flex-col justify-between">
+
+    <!-- In-App Toast Container -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header class="w-full glassmorphism sticky top-0 z-40 border-b border-eco-100 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 bg-gradient-to-tr from-eco-500 to-teal-400 rounded-xl flex items-center justify-center shadow-md shadow-eco-500/20 group-hover:scale-105 transition-transform duration-300">
+                    <span class="text-white text-xl font-bold">♻</span>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold text-eco-950 tracking-tight">Eco<span class="text-eco-600">Cycle</span></span>
+                    <span class="block text-[10px] text-eco-700/60 font-semibold tracking-wider uppercase -mt-1">User Portal</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="text-sm font-semibold text-eco-800 hover:text-eco-950 px-3 py-2 rounded-lg hover:bg-eco-50/50 transition-colors">
+                    ← Back to Home
+                </a>
+                <div id="headerUserSection" class="hidden flex items-center gap-3 border-l border-eco-200 pl-4">
+                    <div class="flex flex-col text-right hidden sm:flex">
+                        <span id="headerUserName" class="text-sm font-bold text-eco-950">UserName</span>
+                        <span id="headerUserPoints" class="text-xs text-eco-600 font-semibold">0 Eco-Points</span>
+                    </div>
+                    <button onclick="handleLogout()" class="text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 px-3 py-2 rounded-lg border border-red-200/50 transition-all">
+                        Logout 🚪
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
+
+        <!-- ==========================================
+             AUTHENTICATION SCREEN (UNAUTHENTICATED)
+             ========================================== -->
+        <section id="authSection" class="w-full max-w-5xl grid md:grid-columns-12 grid-cols-1 md:grid-cols-12 gap-8 items-center py-4">
+            
+            <!-- Left Info Panel -->
+            <div class="md:col-span-5 flex flex-col justify-center space-y-6 text-eco-950">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-eco-100/80 border border-eco-200 text-xs font-bold text-eco-700 w-fit">
+                    <span class="pulse-effect inline-block w-2.5 h-2.5 bg-eco-500 rounded-full"></span>
+                    JOIN THE SUSTAINABILITY REVOLUTION
+                </div>
+                <h1 class="text-4xl md:text-5xl font-black leading-tight tracking-tight">
+                    Recycle Smart. <br>
+                    Earn <span class="text-transparent bg-clip-text bg-gradient-to-r from-eco-600 to-teal-500">Rewards</span>.
+                </h1>
+                <p class="text-gray-600 leading-relaxed text-sm md:text-base">
+                    EcoCycle makes e-waste disposal responsible and beneficial. Log in or create an account to schedule doorstep pickups, track your environmental milestones, find collection points, and earn official recycling certificates.
+                </p>
+
+                <!-- Statistics badges -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-2xl bg-white/70 border border-eco-100 shadow-sm">
+                        <div class="text-3xl font-extrabold text-eco-700" id="globalStatsEwaste">14.2+</div>
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Tons Recycled</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/70 border border-eco-100 shadow-sm">
+                        <div class="text-3xl font-extrabold text-teal-600" id="globalStatsUsers">4.8k+</div>
+                        <div class="text-xs font-medium text-gray-500 uppercase tracking-wide">Eco Warriors</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="md:col-span-7 w-full max-w-lg mx-auto bg-white rounded-3xl border border-eco-100 shadow-xl overflow-hidden glassmorphism">
+                
+                <!-- Tab switching headers -->
+                <div class="flex border-b border-eco-100 bg-eco-50/50">
+                    <button id="tabBtnLogin" onclick="switchAuthTab('login')" class="flex-1 py-4 text-center text-sm font-bold text-eco-700 border-b-2 border-eco-500 bg-white transition-all">
+                        Sign In 🔑
+                    </button>
+                    <button id="tabBtnRegister" onclick="switchAuthTab('register')" class="flex-1 py-4 text-center text-sm font-bold text-gray-400 hover:text-eco-700 transition-all">
+                        Create Account 📝
+                    </button>
+                </div>
+
+                <div class="p-8">
+                    <!-- Login Form -->
+                    <form id="loginForm" onsubmit="submitLogin(event)" class="space-y-5" novalidate>
+                        <div>
+                            <label for="loginEmail" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Email Address</label>
+                            <input type="email" id="loginEmail" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="name@example.com" required>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="loginEmailErr"></p>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="loginPassword" class="block text-xs font-bold text-gray-600 uppercase tracking-wider">Password</label>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="loginPassword" class="w-full pl-4 pr-12 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="••••••••" required>
+                                <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-eco-600 text-sm font-semibold select-none">👁️</button>
+                            </div>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="loginPasswordErr"></p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs font-semibold text-gray-600 pt-1">
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="loginRemember" class="rounded border-eco-300 text-eco-600 focus:ring-eco-500/20 w-4 h-4">
+                                Remember Me
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl text-white font-bold text-sm shimmer-btn">
+                            Sign In to Account
+                        </button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="registerForm" onsubmit="submitRegister(event)" class="space-y-4 hidden" novalidate>
+                        <div>
+                            <label for="regName" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Full Name</label>
+                            <input type="text" id="regName" class="w-full px-4 py-2.5 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="Alex Johnson" required>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="regNameErr"></p>
+                        </div>
+
+                        <div>
+                            <label for="regEmail" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Email Address</label>
+                            <input type="email" id="regEmail" class="w-full px-4 py-2.5 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="alex@gmail.com" required>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="regEmailErr"></p>
+                        </div>
+
+                        <div>
+                            <label for="regPhone" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Phone Number</label>
+                            <input type="tel" id="regPhone" class="w-full px-4 py-2.5 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="10-digit number" required>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="regPhoneErr"></p>
+                        </div>
+
+                        <div>
+                            <label for="regPassword" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Password</label>
+                            <div class="relative">
+                                <input type="password" id="regPassword" oninput="checkPasswordStrength(this.value)" class="w-full pl-4 pr-12 py-2.5 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="••••••••" required>
+                                <button type="button" onclick="togglePasswordVisibility('regPassword', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-eco-600 text-sm font-semibold select-none">👁️</button>
+                            </div>
+                            <!-- Password Strength Indicator -->
+                            <div class="mt-2 space-y-1">
+                                <div class="flex justify-between text-[10px] font-bold uppercase text-gray-500">
+                                    <span>Password Strength:</span>
+                                    <span id="strengthText">None</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                    <div id="strengthBar" class="h-full w-0 bg-red-500 transition-all duration-300"></div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="regPasswordErr"></p>
+                        </div>
+
+                        <div>
+                            <label for="regConfirm" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Confirm Password</label>
+                            <div class="relative">
+                                <input type="password" id="regConfirm" class="w-full pl-4 pr-12 py-2.5 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 focus:ring-4 focus:ring-eco-500/10 text-sm transition-all" placeholder="••••••••" required>
+                                <button type="button" onclick="togglePasswordVisibility('regConfirm', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-eco-600 text-sm font-semibold select-none">👁️</button>
+                            </div>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="regConfirmErr"></p>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl text-white font-bold text-sm shimmer-btn mt-2">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             DASHBOARD SCREEN (AUTHENTICATED)
+             ========================================== -->
+        <section id="dashboardSection" class="hidden w-full space-y-8 animate-fadeInUp">
+            
+            <!-- Dashboard Top Greeting Bar -->
+            <div class="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-eco-950 to-eco-900 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-lg relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-eco-500 via-teal-200 to-transparent pointer-events-none"></div>
+                <div class="space-y-2 relative z-10">
+                    <h2 class="text-2xl md:text-3xl font-black">Welcome back, <span id="dashGreetingName" class="text-eco-400">Eco Warrior</span>! 🌍</h2>
+                    <p class="text-eco-100/80 text-sm max-w-md">Your eco contributions are actively diverting hazardous components from landfills. Keep up the recycling efforts!</p>
+                </div>
+                
+                <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md px-5 py-4 rounded-2xl border border-white/10 relative z-10">
+                    <div class="w-12 h-12 bg-eco-500 rounded-xl flex items-center justify-center text-2xl font-bold shadow-lg shadow-eco-500/20">🏆</div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-eco-300 tracking-wider">Current Level</div>
+                        <div id="userLevelBadge" class="text-base font-extrabold text-white">Eco Cadet</div>
+                        <div class="text-xs text-eco-200" id="userPointsText">0 Eco-Points</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Widgets -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Stat 1 -->
+                <div class="p-6 bg-white rounded-2xl border border-eco-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-eco-50 flex items-center justify-center text-eco-600 text-2xl font-bold">📦</div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-500">Pickups Done</div>
+                        <div id="statTotalPickups" class="text-2xl font-black text-eco-950">0</div>
+                    </div>
+                </div>
+                <!-- Stat 2 -->
+                <div class="p-6 bg-white rounded-2xl border border-eco-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 text-2xl font-bold">⚡</div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-500">Total Points</div>
+                        <div id="statTotalPoints" class="text-2xl font-black text-teal-750 text-teal-600">0</div>
+                    </div>
+                </div>
+                <!-- Stat 3 -->
+                <div class="p-6 bg-white rounded-2xl border border-eco-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-2xl font-bold">🌱</div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-500">CO₂ Offset (kg)</div>
+                        <div id="statCarbonOffset" class="text-2xl font-black text-emerald-600">0.0</div>
+                    </div>
+                </div>
+                <!-- Stat 4 -->
+                <div class="p-6 bg-white rounded-2xl border border-eco-100 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 text-2xl font-bold">🏅</div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-500">Impact Tier</div>
+                        <div id="statImpactTier" class="text-2xl font-black text-amber-600">Bronze</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-column dashboard interface -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Left: Schedule New Pickup Form -->
+                <div class="lg:col-span-7 bg-white rounded-3xl border border-eco-100 shadow-md p-6 sm:p-8 space-y-6">
+                    <div class="border-b border-eco-100 pb-4">
+                        <h3 class="text-lg font-black text-eco-950 flex items-center gap-2">
+                            <span>📅</span> Schedule a New Doorstep Pickup
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1">Provide your recycling load details. Each valid item adds rewards!</p>
+                    </div>
+
+                    <form id="pickupForm" onsubmit="submitPickup(event)" class="space-y-4" novalidate>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pickType" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">E-Waste Category</label>
+                                <select id="pickType" onchange="calculatePointsEstimate()" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 text-sm bg-white" required>
+                                    <option value="" disabled selected>Select Item Type...</option>
+                                    <option value="Mobile Phone">📱 Mobile Phones (200 pts)</option>
+                                    <option value="Laptop">💻 Laptops & Notebooks (500 pts)</option>
+                                    <option value="Battery">🔋 Batteries & Chargers (150 pts)</option>
+                                    <option value="Desktop Computer">🖥️ Computers & Screens (800 pts)</option>
+                                    <option value="Audio Equipment">🎧 Headphones / Speakers (100 pts)</option>
+                                    <option value="Mixed Electronics">🔌 Mixed Cables & Wiring (150 pts)</option>
+                                </select>
+                                <p class="text-xs text-red-500 mt-1 hidden" id="pickTypeErr"></p>
+                            </div>
+
+                            <div>
+                                <label for="pickWeight" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Est. Weight (kg)</label>
+                                <input type="number" id="pickWeight" oninput="calculatePointsEstimate()" min="0.1" step="0.1" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 text-sm" placeholder="e.g. 2.5" required>
+                                <p class="text-xs text-red-500 mt-1 hidden" id="pickWeightErr"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pickDate" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Preferred Date</label>
+                                <input type="date" id="pickDate" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 text-sm" required>
+                                <p class="text-xs text-red-500 mt-1 hidden" id="pickDateErr"></p>
+                            </div>
+
+                            <div>
+                                <label for="pickPhone" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Contact Number</label>
+                                <input type="tel" id="pickPhone" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 text-sm" placeholder="For coordinator" required>
+                                <p class="text-xs text-red-500 mt-1 hidden" id="pickPhoneErr"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pickAddress" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Pickup Address</label>
+                            <textarea id="pickAddress" rows="2" class="w-full px-4 py-3 rounded-xl border-2 border-eco-100 outline-none focus:border-eco-500 text-sm resize-none" placeholder="Enter complete address..." required></textarea>
+                            <p class="text-xs text-red-500 mt-1 hidden" id="pickAddressErr"></p>
+                        </div>
+
+                        <!-- Drag & Drop image upload & preview File API -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Upload Photo of Items (Optional Bonus Points)</label>
+                            <div id="dropZone" 
+                                 class="border-2 border-dashed border-eco-200 bg-eco-50/20 hover:bg-eco-50/50 hover:border-eco-500 rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group"
+                                 onclick="document.getElementById('fileInput').click()"
+                                 ondragover="handleDragOver(event)"
+                                 ondragleave="handleDragLeave(event)"
+                                 ondrop="handleFileDrop(event)">
+                                <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileInputChange(event)">
+                                
+                                <div id="dropZonePrompt" class="space-y-1">
+                                    <div class="text-3xl">📷</div>
+                                    <p class="text-xs font-semibold text-eco-800">Drag and drop your e-waste photo here, or click to upload</p>
+                                    <p class="text-[10px] text-gray-400">Supports PNG, JPG, WebP. Verifies item validity + 50 points bonus!</p>
+                                </div>
+
+                                <!-- Preview container -->
+                                <div id="previewContainer" class="hidden w-full flex flex-col items-center gap-3">
+                                    <img id="imagePreview" src="" alt="E-waste preview" class="w-24 h-24 object-cover rounded-lg border border-eco-100 shadow-sm">
+                                    <div class="text-left bg-white border border-eco-100 p-2.5 rounded-lg text-[10px] text-gray-500 space-y-0.5">
+                                        <div><strong>File:</strong> <span id="previewName"></span></div>
+                                        <div><strong>Size:</strong> <span id="previewSize"></span> KB</div>
+                                        <div class="text-eco-600 font-bold">✨ Photo Bonus Applied! (+50 pts)</div>
+                                    </div>
+                                    <button type="button" onclick="clearUploadedFile(event)" class="text-xs text-red-500 font-bold hover:underline">Remove Photo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estimated points alert banner -->
+                        <div class="bg-gradient-to-r from-teal-50 to-eco-50 border border-eco-200/50 rounded-xl p-4 flex justify-between items-center text-sm font-semibold">
+                            <span class="text-eco-850">Estimated Rewards:</span>
+                            <span class="text-eco-700 font-extrabold text-base" id="estimatedPointsDisplay">0 Eco-Points</span>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl text-white font-bold text-sm shimmer-btn">
+                            🚀 Confirm Doorstep Pickup Schedule
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Sidebar: Centers Finder & Certificate Claim -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Geolocation Drop-Off Center Selector -->
+                    <div class="bg-white rounded-3xl border border-eco-100 shadow-md p-6 space-y-4">
+                        <div>
+                            <h3 class="text-base font-black text-eco-950 flex items-center gap-2">
+                                <span>📍</span> Nearest Collection Hubs
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-1">We track your distance automatically to suggest nearest centers.</p>
+                        </div>
+
+                        <!-- Location Request Button -->
+                        <button onclick="getUserLocation()" id="locationRequestBtn" class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-eco-50 hover:bg-eco-100 border border-eco-200 rounded-xl text-xs text-eco-700 font-bold transition-all">
+                            🌐 Enable Live GPS Distance Checking
+                        </button>
+
+                        <div id="locationLoader" class="hidden text-xs text-gray-400 text-center py-2">
+                            Searching satellites for location...
+                        </div>
+
+                        <!-- Hubs list -->
+                        <div id="hubsList" class="space-y-3 max-h-[220px] overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- Pre-filled default Hub list -->
+                            <div class="p-3 bg-eco-50/50 rounded-xl border border-eco-100 flex justify-between items-center text-xs">
+                                <div>
+                                    <div class="font-bold text-eco-900">Christ University Campus EcoHub</div>
+                                    <div class="text-gray-400">Hosur Road, Bengaluru</div>
+                                </div>
+                                <span class="bg-eco-100 text-eco-700 px-2 py-1 rounded font-bold" data-hub="christ">0.8 km</span>
+                            </div>
+                            <div class="p-3 bg-eco-50/50 rounded-xl border border-eco-100 flex justify-between items-center text-xs">
+                                <div>
+                                    <div class="font-bold text-eco-900">Bannerghatta Recycling Facility</div>
+                                    <div class="text-gray-400">B.G. Road, Bengaluru</div>
+                                </div>
+                                <span class="bg-eco-100 text-eco-700 px-2 py-1 rounded font-bold" data-hub="bg">3.2 km</span>
+                            </div>
+                            <div class="p-3 bg-eco-50/50 rounded-xl border border-eco-100 flex justify-between items-center text-xs">
+                                <div>
+                                    <div class="font-bold text-eco-900">Koramangala Green Depot</div>
+                                    <div class="text-gray-400">Koramangala 4th Block, Bengaluru</div>
+                                </div>
+                                <span class="bg-eco-100 text-eco-700 px-2 py-1 rounded font-bold" data-hub="koramangala">5.4 km</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Certificate Drawer widget -->
+                    <div class="bg-gradient-to-b from-eco-900 to-eco-950 text-white rounded-3xl border border-eco-800 shadow-md p-6 space-y-4">
+                        <div class="space-y-1">
+                            <h3 class="text-base font-black text-eco-400 flex items-center gap-2">
+                                <span>📜</span> Claim Contribution Certificate
+                            </h3>
+                            <p class="text-xs text-eco-200/70">Celebrate your green milestone by downloading a signed certification of recycling.</p>
+                        </div>
+
+                        <!-- Render canvas preview container hidden/small -->
+                        <div class="relative w-full aspect-[4/3] bg-white/5 rounded-xl border border-white/10 flex items-center justify-center overflow-hidden">
+                            <canvas id="certCanvas" width="800" height="600" class="absolute w-full h-full object-contain hidden"></canvas>
+                            
+                            <!-- Static Graphic showing certificate thumbnail design -->
+                            <div class="flex flex-col items-center text-center p-4 space-y-2 pointer-events-none">
+                                <div class="text-4xl text-amber-400">🏆</div>
+                                <div class="text-xs font-bold text-white uppercase tracking-wider">ECO CONTRIBUTION AWARD</div>
+                                <div class="text-[10px] text-eco-200/60 max-w-[200px]">Programmatically rendered via HTML5 Canvas with your profile and metrics.</div>
+                            </div>
+                        </div>
+
+                        <button onclick="generateCertificate()" id="claimCertBtn" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl text-xs text-eco-950 font-extrabold transition-all shadow-md shadow-amber-500/25">
+                            🎨 Draw & Download Custom PNG Certificate
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Recycling History Table -->
+            <div class="bg-white rounded-3xl border border-eco-100 shadow-md p-6 sm:p-8 space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-4 border-b border-eco-100 pb-4">
+                    <div>
+                        <h3 class="text-lg font-black text-eco-950 flex items-center gap-2">
+                            <span>🕒</span> Recycling History & Request Logs
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-1">Review your logs. Pickups will be completed within 24 hours of selection.</p>
+                    </div>
+                    <button onclick="clearHistory()" class="text-xs text-red-500 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg font-bold transition-all">
+                        🗑 Reset Logs
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-eco-50 text-eco-900 border-b border-eco-100">
+                                <th class="p-3.5 font-bold uppercase tracking-wider rounded-l-xl">Log Date</th>
+                                <th class="p-3.5 font-bold uppercase tracking-wider">Category</th>
+                                <th class="p-3.5 font-bold uppercase tracking-wider">Est. Weight</th>
+                                <th class="p-3.5 font-bold uppercase tracking-wider">Address & contact</th>
+                                <th class="p-3.5 font-bold uppercase tracking-wider">Points Awarded</th>
+                                <th class="p-3.5 font-bold uppercase tracking-wider rounded-r-xl">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Injected rows -->
+                            <tr>
+                                <td colspan="6" class="p-8 text-center text-gray-400 font-medium">No recycling logs saved yet. Submit a pickup above!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-eco-950 border-t border-eco-900/50 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-eco-300">
+            <div>
+                © 2026 EcoCycle Inc. All Rights Reserved. Christ University MCA Project Prototype.
+            </div>
+            <div class="flex items-center gap-6">
+                <span class="text-eco-400">APIs: LocalStorage | Drag & Drop | File API | Canvas | Geolocation</span>
+                <a href="index.html" class="hover:text-white transition-colors">← Exit Portal</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC BLOCK
+         ========================================== -->
+    <script>
+        'use strict';
+
+        // ----------------------------------------
+        // APPLICATION STATE & CONSTANTS
+        // ----------------------------------------
+        const STATE_KEY_USERS = 'ecocycle_users';
+        const STATE_KEY_SESSION = 'ecocycle_session';
+        const STATE_KEY_PICKUPS = 'ecocycle_pickups';
+
+        let appState = {
+            currentUser: null,
+            pickups: [],
+            uploadedFile: null // File API reference
+        };
+
+        // Coordinates for distances (Christ University, Bangalore coordinate default)
+        const HUBS = {
+            christ: { lat: 12.9344, lon: 77.6061, name: 'Christ University Campus EcoHub' },
+            bg: { lat: 12.8943, lon: 77.5978, name: 'Bannerghatta Recycling Facility' },
+            koramangala: { lat: 12.9279, lon: 77.6271, name: 'Koramangala Green Depot' }
+        };
+
+        // ----------------------------------------
+        // ON LOAD INITIALIZATION
+        // ----------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check if current session exists in localStorage
+            const sessionData = localStorage.getItem(STATE_KEY_SESSION);
+            if (sessionData) {
+                const user = JSON.parse(sessionData);
+                loginUserSession(user);
+            } else {
+                logoutUserSession();
+            }
+
+            // Set default date picker to tomorrow
+            const pickDate = document.getElementById('pickDate');
+            if (pickDate) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                pickDate.min = tomorrow.toISOString().split('T')[0];
+                pickDate.value = tomorrow.toISOString().split('T')[0];
+            }
+        });
+
+        // ----------------------------------------
+        // AUTH TAB NAVIGATION
+        // ----------------------------------------
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabBtnLogin = document.getElementById('tabBtnLogin');
+            const tabBtnRegister = document.getElementById('tabBtnRegister');
+
+            clearAuthErrors();
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabBtnLogin.className = "flex-1 py-4 text-center text-sm font-bold text-eco-700 border-b-2 border-eco-500 bg-white transition-all";
+                tabBtnRegister.className = "flex-1 py-4 text-center text-sm font-bold text-gray-400 hover:text-eco-700 transition-all";
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabBtnLogin.className = "flex-1 py-4 text-center text-sm font-bold text-gray-400 hover:text-eco-700 transition-all";
+                tabBtnRegister.className = "flex-1 py-4 text-center text-sm font-bold text-eco-700 border-b-2 border-eco-500 bg-white transition-all";
+            }
+        }
+
+        function togglePasswordVisibility(fieldId, button) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        // ----------------------------------------
+        // CLIENT-SIDE VALIDATION & HELPERS
+        // ----------------------------------------
+        function showFormError(elementId, errorMsg) {
+            const errNode = document.getElementById(elementId);
+            if (errNode) {
+                errNode.textContent = errorMsg;
+                errNode.classList.remove('hidden');
+            }
+        }
+
+        function clearFormError(elementId) {
+            const errNode = document.getElementById(elementId);
+            if (errNode) {
+                errNode.classList.add('hidden');
+            }
+        }
+
+        function clearAuthErrors() {
+            ['loginEmailErr', 'loginPasswordErr', 'regNameErr', 'regEmailErr', 'regPhoneErr', 'regPasswordErr', 'regConfirmErr'].forEach(clearFormError);
+        }
+
+        // Real-time password strength meter
+        function checkPasswordStrength(password) {
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            
+            if (!password) {
+                bar.style.width = '0%';
+                text.textContent = 'None';
+                text.className = 'text-gray-500';
+                return;
+            }
+
+            let score = 0;
+            if (password.length >= 6) score += 1;
+            if (password.length >= 10) score += 1;
+            if (/[A-Z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+            if (score <= 1) {
+                bar.style.width = '20%';
+                bar.className = 'h-full bg-red-500 transition-all duration-300';
+                text.textContent = 'Weak 🔴';
+                text.className = 'text-red-500';
+            } else if (score <= 3) {
+                bar.style.width = '60%';
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                text.textContent = 'Medium 🟡';
+                text.className = 'text-amber-500';
+            } else {
+                bar.style.width = '100%';
+                bar.className = 'h-full bg-eco-500 transition-all duration-300';
+                text.textContent = 'Strong 🟢';
+                text.className = 'text-eco-600';
+            }
+        }
+
+        // ----------------------------------------
+        // USER AUTHENTICATION HANDLERS
+        // ----------------------------------------
+        function submitRegister(e) {
+            e.preventDefault();
+            clearAuthErrors();
+
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+
+            let hasError = false;
+
+            // Name checks
+            if (!name) {
+                showFormError('regNameErr', 'Full name is required.');
+                hasError = true;
+            }
+
+            // Email checks
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email) {
+                showFormError('regEmailErr', 'Email is required.');
+                hasError = true;
+            } else if (!emailRegex.test(email)) {
+                showFormError('regEmailErr', 'Please enter a valid email address.');
+                hasError = true;
+            }
+
+            // Phone checks
+            const phoneRegex = /^\d{10}$/;
+            if (!phone) {
+                showFormError('regPhoneErr', 'Phone number is required.');
+                hasError = true;
+            } else if (!phoneRegex.test(phone)) {
+                showFormError('regPhoneErr', 'Phone must be exactly 10 digits.');
+                hasError = true;
+            }
+
+            // Password checks
+            if (!password || password.length < 6) {
+                showFormError('regPasswordErr', 'Password must be at least 6 characters.');
+                hasError = true;
+            }
+
+            // Match check
+            if (password !== confirm) {
+                showFormError('regConfirmErr', 'Passwords do not match.');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Retrieve current database users
+            let users = JSON.parse(localStorage.getItem(STATE_KEY_USERS) || '[]');
+            
+            // Check if user already exists
+            if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showFormError('regEmailErr', 'An account already exists with this email.');
+                return;
+            }
+
+            // Save new user profile
+            const newUser = {
+                id: Date.now().toString(),
+                name,
+                email,
+                phone,
+                password, // Prototype level plaintext security for simplicity
+                points: 0,
+                co2Offset: 0.0
+            };
+
+            users.push(newUser);
+            localStorage.setItem(STATE_KEY_USERS, JSON.stringify(users));
+
+            // Show Toast & switch to login tab
+            showToast('Account created successfully! Please Sign In.', 'success');
+            document.getElementById('registerForm').reset();
+            checkPasswordStrength('');
+            switchAuthTab('login');
+        }
+
+        function submitLogin(e) {
+            e.preventDefault();
+            clearAuthErrors();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('loginRemember').checked;
+
+            let hasError = false;
+
+            if (!email) {
+                showFormError('loginEmailErr', 'Email is required.');
+                hasError = true;
+            }
+            if (!password) {
+                showFormError('loginPasswordErr', 'Password is required.');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Load registered users
+            let users = JSON.parse(localStorage.getItem(STATE_KEY_USERS) || '[]');
+            const matchedUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+            if (!matchedUser) {
+                showFormError('loginPasswordErr', 'Invalid email or password combination.');
+                return;
+            }
+
+            // Save session
+            localStorage.setItem(STATE_KEY_SESSION, JSON.stringify(matchedUser));
+            loginUserSession(matchedUser);
+            showToast(`Welcome back, ${matchedUser.name}!`, 'success');
+            
+            // Reset form
+            document.getElementById('loginForm').reset();
+        }
+
+        function loginUserSession(user) {
+            appState.currentUser = user;
+
+            // Transition DOM displays
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('headerUserSection').classList.remove('hidden');
+
+            // Render stats and values
+            updateUserUIData();
+            loadPickupsFromLocalStorage();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(STATE_KEY_SESSION);
+            logoutUserSession();
+            showToast('Logged out successfully.', 'info');
+        }
+
+        function logoutUserSession() {
+            appState.currentUser = null;
+            appState.pickups = [];
+
+            // Reset headers and visibility
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('headerUserSection').classList.add('hidden');
+        }
+
+        // ----------------------------------------
+        // UPDATE PORTAL METRICS
+        // ----------------------------------------
+        function updateUserUIData() {
+            if (!appState.currentUser) return;
+
+            const user = appState.currentUser;
+            
+            // Welcome Header
+            document.getElementById('headerUserName').textContent = user.name;
+            document.getElementById('headerUserPoints').textContent = `${user.points} Eco-Points`;
+            document.getElementById('dashGreetingName').textContent = user.name;
+
+            // Points Text & Badge level calculations
+            let level = 'Eco Cadet 🥉';
+            let tier = 'Bronze';
+            let tierClass = 'text-amber-600';
+            if (user.points >= 1500) {
+                level = 'Eco Ranger 🥈';
+                tier = 'Silver';
+                tierClass = 'text-slate-500';
+            }
+            if (user.points >= 3000) {
+                level = 'Eco Warrior 🥇';
+                tier = 'Gold';
+                tierClass = 'text-yellow-600';
+            }
+            if (user.points >= 5000) {
+                level = 'Eco Guardian 👑';
+                tier = 'Platinum';
+                tierClass = 'text-teal-600';
+            }
+
+            document.getElementById('userLevelBadge').textContent = level;
+            document.getElementById('userPointsText').textContent = `${user.points} Eco-Points total`;
+
+            // Statistics widgets
+            document.getElementById('statTotalPoints').textContent = user.points;
+            document.getElementById('statCarbonOffset').textContent = user.co2Offset.toFixed(1);
+            document.getElementById('statImpactTier').textContent = tier;
+            document.getElementById('statImpactTier').className = `text-2xl font-black ${tierClass}`;
+        }
+
+        // ----------------------------------------
+        // DRAG & DROP AND FILE API HANDLERS
+        // ----------------------------------------
+        function handleDragOver(e) {
+            e.preventDefault();
+            const zone = document.getElementById('dropZone');
+            zone.classList.add('border-eco-500', 'bg-eco-50/60');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            const zone = document.getElementById('dropZone');
+            zone.classList.remove('border-eco-500', 'bg-eco-50/60');
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            const zone = document.getElementById('dropZone');
+            zone.classList.remove('border-eco-500', 'bg-eco-50/60');
+
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                processFile(e.dataTransfer.files[0]);
+            }
+        }
+
+        function handleFileInputChange(e) {
+            if (e.target.files && e.target.files.length > 0) {
+                processFile(e.target.files[0]);
+            }
+        }
+
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Please upload an image file (PNG, JPG, WebP) only.', 'error');
+                return;
+            }
+
+            appState.uploadedFile = file;
+
+            // Setup FileReader (HTML5 File API)
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Show thumbnail image and layout
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('previewName').textContent = file.name;
+                document.getElementById('previewSize').textContent = (file.size / 1024).toFixed(1);
+
+                document.getElementById('dropZonePrompt').classList.add('hidden');
+                document.getElementById('previewContainer').classList.remove('hidden');
+                
+                // Trigger points estimate recalculation (with bonus points)
+                calculatePointsEstimate();
+                showToast('E-waste photo validated for +50 bonus points!', 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedFile(e) {
+            if (e) e.stopPropagation();
+            appState.uploadedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('dropZonePrompt').classList.remove('hidden');
+            document.getElementById('previewContainer').classList.add('hidden');
+            calculatePointsEstimate();
+        }
+
+        // ----------------------------------------
+        // DYNAMIC POINTS & CARBON ESTIMATOR
+        // ----------------------------------------
+        const CATEGORY_POINTS = {
+            'Mobile Phone': 200,
+            'Laptop': 500,
+            'Battery': 150,
+            'Desktop Computer': 800,
+            'Audio Equipment': 100,
+            'Mixed Electronics': 150
+        };
+
+        function calculatePointsEstimate() {
+            const category = document.getElementById('pickType').value;
+            const weight = parseFloat(document.getElementById('pickWeight').value) || 0;
+            
+            let basePoints = CATEGORY_POINTS[category] || 0;
+            let weightMultiplier = Math.max(0.5, Math.min(weight, 10)); // Cap weight scaling for demo safety
+            
+            let total = Math.round(basePoints * weightMultiplier);
+
+            // Add File Upload Bonus (+50)
+            if (appState.uploadedFile) {
+                total += 50;
+            }
+
+            document.getElementById('estimatedPointsDisplay').textContent = `${total} Eco-Points`;
+            return total;
+        }
+
+        // ----------------------------------------
+        // PICKUP SCHEDULING (LOCAL STORAGE DATABASE)
+        // ----------------------------------------
+        function submitPickup(e) {
+            e.preventDefault();
+            
+            // Clear validation fields
+            ['pickTypeErr', 'pickWeightErr', 'pickDateErr', 'pickPhoneErr', 'pickAddressErr'].forEach(clearFormError);
+
+            const category = document.getElementById('pickType').value;
+            const weight = parseFloat(document.getElementById('pickWeight').value);
+            const date = document.getElementById('pickDate').value;
+            const phone = document.getElementById('pickPhone').value.trim();
+            const address = document.getElementById('pickAddress').value.trim();
+
+            let hasError = false;
+
+            if (!category) {
+                showFormError('pickTypeErr', 'Please select an e-waste type.');
+                hasError = true;
+            }
+
+            if (isNaN(weight) || weight <= 0) {
+                showFormError('pickWeightErr', 'Weight must be greater than 0 kg.');
+                hasError = true;
+            }
+
+            if (!date) {
+                showFormError('pickDateErr', 'Please select a date.');
+                hasError = true;
+            }
+
+            const phoneRegex = /^\d{10}$/;
+            if (!phone) {
+                showFormError('pickPhoneErr', 'Phone number is required.');
+                hasError = true;
+            } else if (!phoneRegex.test(phone)) {
+                showFormError('pickPhoneErr', 'Contact number must be 10 digits.');
+                hasError = true;
+            }
+
+            if (!address) {
+                showFormError('pickAddressErr', 'Pickup address is required.');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            const finalPoints = calculatePointsEstimate();
+            const finalCo2 = weight * 1.6; // Industry estimate: 1.6kg of CO2 saved per kg of recycled e-waste
+
+            const newPickup = {
+                id: Date.now().toString(),
+                userId: appState.currentUser.id,
+                logDate: new Date().toLocaleDateString(),
+                category,
+                weight: `${weight} kg`,
+                address,
+                phone,
+                points: finalPoints,
+                co2Offset: finalCo2,
+                status: 'Scheduled ⏰'
+            };
+
+            // 1. Add to pickup list in state & local storage
+            let allPickups = JSON.parse(localStorage.getItem(STATE_KEY_PICKUPS) || '[]');
+            allPickups.unshift(newPickup);
+            localStorage.setItem(STATE_KEY_PICKUPS, JSON.stringify(allPickups));
+
+            // 2. Update user profile scores in state & local storage
+            appState.currentUser.points += finalPoints;
+            appState.currentUser.co2Offset += finalCo2;
+
+            let allUsers = JSON.parse(localStorage.getItem(STATE_KEY_USERS) || '[]');
+            const idx = allUsers.findIndex(u => u.id === appState.currentUser.id);
+            if (idx !== -1) {
+                allUsers[idx].points = appState.currentUser.points;
+                allUsers[idx].co2Offset = appState.currentUser.co2Offset;
+                localStorage.setItem(STATE_KEY_USERS, JSON.stringify(allUsers));
+            }
+
+            // Sync session
+            localStorage.setItem(STATE_KEY_SESSION, JSON.stringify(appState.currentUser));
+
+            // 3. UI Updates
+            updateUserUIData();
+            loadPickupsFromLocalStorage();
+            triggerWebNotification(category);
+
+            // Reset pickup form and drop files
+            document.getElementById('pickupForm').reset();
+            clearUploadedFile();
+            showToast('Recycling pickup request logged successfully!', 'success');
+        }
+
+        function loadPickupsFromLocalStorage() {
+            if (!appState.currentUser) return;
+
+            const allPickups = JSON.parse(localStorage.getItem(STATE_KEY_PICKUPS) || '[]');
+            // Filter by current logged in user
+            appState.pickups = allPickups.filter(p => p.userId === appState.currentUser.id);
+
+            const tbody = document.getElementById('historyTableBody');
+            
+            // Update stats
+            document.getElementById('statTotalPickups').textContent = appState.pickups.length;
+
+            if (appState.pickups.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-gray-400 font-medium">No recycling logs saved yet. Submit a pickup above!</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = appState.pickups.map(p => `
+                <tr class="hover:bg-eco-50/30 border-b border-eco-100 transition-colors">
+                    <td class="p-3.5 font-semibold text-gray-700">${p.logDate}</td>
+                    <td class="p-3.5 font-bold text-eco-950">${p.category}</td>
+                    <td class="p-3.5 font-semibold text-gray-600">${p.weight}</td>
+                    <td class="p-3.5 text-gray-500 leading-normal max-w-[200px] truncate" title="${p.address}">
+                        ${p.address} <br>
+                        <span class="text-[10px] font-bold text-eco-800">☎ ${p.phone}</span>
+                    </td>
+                    <td class="p-3.5 text-eco-700 font-black">+${p.points} pts</td>
+                    <td class="p-3.5">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-eco-100 text-eco-700 uppercase">
+                            ${p.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear your local recycling logs? (This will reset your local UI table)')) {
+                // Clear state
+                const allPickups = JSON.parse(localStorage.getItem(STATE_KEY_PICKUPS) || '[]');
+                const remaining = allPickups.filter(p => p.userId !== appState.currentUser.id);
+                localStorage.setItem(STATE_KEY_PICKUPS, JSON.stringify(remaining));
+
+                loadPickupsFromLocalStorage();
+                showToast('Recycling history log cleared.', 'info');
+            }
+        }
+
+        // ----------------------------------------
+        // HTML5 CANVAS CERTIFICATE DRAWING API
+        // ----------------------------------------
+        function generateCertificate() {
+            if (!appState.currentUser) return;
+
+            const canvas = document.getElementById('certCanvas');
+            const ctx = canvas.getContext('2d');
+            const user = appState.currentUser;
+
+            // Load images or assets? Since we want it offline-first and pure JS:
+            // We draw vector decorations on Canvas.
+
+            // 1. Draw elegant frame and background
+            const gradient = ctx.createLinearGradient(0, 0, 800, 600);
+            gradient.addColorStop(0, '#052e16');
+            gradient.addColorStop(0.5, '#14532d');
+            gradient.addColorStop(1, '#021b0d');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 800, 600);
+
+            // Draw Gold Border lines
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(20, 20, 760, 560);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(30, 30, 740, 540);
+
+            // Corner decorations
+            const drawCorner = (x, y, xDir, yDir) => {
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(x, y, xDir * 50, yDir * 8);
+                ctx.fillRect(x, y, xDir * 8, yDir * 50);
+            };
+            drawCorner(35, 35, 1, 1);
+            drawCorner(765, 35, -1, 1);
+            drawCorner(35, 565, 1, -1);
+            drawCorner(765, 565, -1, -1);
+
+            // 2. Draw Text header
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Logo Icon Seal
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(400, 110, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 36px serif';
+            ctx.fillText('♻', 400, 110);
+
+            // Organization title
+            ctx.fillStyle = '#dcfce7';
+            ctx.font = 'bold 13px serif';
+            ctx.letterSpacing = '3px';
+            ctx.fillText('ECOCYCLE GLOBAL INITIATIVE', 400, 185);
+
+            // Main Certificate Title
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'italic bold 38px Georgia, serif';
+            ctx.fillText('Certificate of Green Merit', 400, 240);
+
+            // Presentation text
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '16px Outfit, sans-serif';
+            ctx.fillText('This award is proudly presented to', 400, 300);
+
+            // User Name (Emphasized)
+            ctx.fillStyle = '#4ade80';
+            ctx.font = 'bold 34px Georgia, serif';
+            ctx.fillText(user.name, 400, 345);
+
+            // Decorative separator line
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(250, 385);
+            ctx.lineTo(550, 385);
+            ctx.stroke();
+
+            // Citation text (Metrics)
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Outfit, sans-serif';
+            
+            const citationText = `For outstanding dedication to sustainable waste management. By recycling electronic resources`;
+            const citationText2 = `with EcoCycle, they have saved carbon emissions and earned a lifetime score of:`;
+            
+            ctx.fillText(citationText, 400, 415);
+            ctx.fillText(citationText2, 400, 440);
+
+            // Points Highlight
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 24px Outfit, sans-serif';
+            ctx.fillText(`${user.points} Eco-Points & ${user.co2Offset.toFixed(1)} kg CO₂ Saved`, 400, 480);
+
+            // Signatures & Dates
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = '12px Outfit, sans-serif';
+            ctx.fillText(`Issued: ${new Date().toLocaleDateString()}`, 250, 525);
+            ctx.fillText('Authorized: EcoCycle Board', 550, 525);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.beginPath();
+            ctx.moveTo(480, 512);
+            ctx.lineTo(620, 512);
+            ctx.stroke();
+
+            // 3. Trigger download of the drawing canvas as PNG
+            const link = document.createElement('a');
+            link.download = `EcoCycle-Certificate-${user.name.replace(/\s+/g, '-')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast('Your custom recycling certificate PNG has been generated!', 'success');
+        }
+
+        // ----------------------------------------
+        // GEOLOCATION API NEAREST HUB CALCULATOR
+        // ----------------------------------------
+        function getUserLocation() {
+            const btn = document.getElementById('locationRequestBtn');
+            const loader = document.getElementById('locationLoader');
+
+            if (!navigator.geolocation) {
+                showToast('Geolocation is not supported by your browser.', 'error');
+                return;
+            }
+
+            btn.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    
+                    calculateDistances(lat, lon);
+                    
+                    loader.classList.add('hidden');
+                    btn.classList.remove('hidden');
+                    btn.textContent = `✅ Live GPS Distance Checking Activated`;
+                    showToast('Distances updated using your GPS coordinates!', 'success');
+                },
+                (error) => {
+                    loader.classList.add('hidden');
+                    btn.classList.remove('hidden');
+                    showToast('Failed to retrieve location: Permission denied or timeout.', 'error');
+                },
+                { enableHighAccuracy: true, timeout: 6000 }
+            );
+        }
+
+        // Distance formula (Haversine)
+        function calculateDistances(userLat, userLon) {
+            const calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
+                const R = 6371; // Earth radius in km
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = 
+                    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                return R * c;
+            };
+
+            const updatedHubs = [];
+            for (let key in HUBS) {
+                const distance = calculateDistanceKm(userLat, userLon, HUBS[key].lat, HUBS[key].lon);
+                updatedHubs.push({ key, distance, ...HUBS[key] });
+            }
+
+            // Sort by nearest distance
+            updatedHubs.sort((a, b) => a.distance - b.distance);
+
+            // Re-render Hubs list
+            const list = document.getElementById('hubsList');
+            list.innerHTML = updatedHubs.map(hub => `
+                <div class="p-3 bg-eco-50/50 rounded-xl border border-eco-100 flex justify-between items-center text-xs">
+                    <div>
+                        <div class="font-bold text-eco-900">${hub.name}</div>
+                        <div class="text-gray-400">Hub coordinates: ${hub.lat.toFixed(3)}, ${hub.lon.toFixed(3)}</div>
+                    </div>
+                    <span class="bg-eco-500 text-white px-2 py-1 rounded font-bold">
+                        ${hub.distance.toFixed(2)} km
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ----------------------------------------
+        // NOTIFICATIONS AND TOAST UTILITIES
+        // ----------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            
+            // Create toast div
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl shadow-lg border text-xs font-bold transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto flex items-center gap-3`;
+            
+            let colorClasses = '';
+            let icon = '';
+
+            if (type === 'success') {
+                colorClasses = 'bg-eco-50 border-eco-200 text-eco-700';
+                icon = '✅';
+            } else if (type === 'error') {
+                colorClasses = 'bg-red-50 border-red-200 text-red-700';
+                icon = '❌';
+            } else {
+                colorClasses = 'bg-sky-50 border-sky-200 text-sky-700';
+                icon = 'ℹ️';
+            }
+
+            toast.className += ` ${colorClasses}`;
+            toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Animate Out & Remove
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function triggerWebNotification(category) {
+            // HTML5 Web Notifications API
+            if (!("Notification" in window)) return;
+
+            if (Notification.permission === "granted") {
+                new Notification("EcoCycle Pickup Scheduled", {
+                    body: `Your pickup request for "${category}" has been registered successfully. Track points in your dashboard!`,
+                    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2322c55e' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E"
+                });
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+        }
+    </script>
+</body>
+</html>
